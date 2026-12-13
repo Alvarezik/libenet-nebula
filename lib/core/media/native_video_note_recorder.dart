@@ -1,0 +1,95 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+
+import '../utils/logger.dart';
+
+class VideoNoteAccess {
+  const VideoNoteAccess({required this.camera, required this.microphone});
+
+  static const denied = VideoNoteAccess(camera: false, microphone: false);
+
+  final bool camera;
+  final bool microphone;
+
+  bool get granted => camera && microphone;
+}
+
+class NativeVideoNoteRecorder {
+  static const _channel = MethodChannel('app.libenet.nebula/video_note');
+
+  int? textureId;
+  bool hasFlash = false;
+  bool get isAvailable => Platform.isAndroid || Platform.isIOS;
+
+  Future<VideoNoteAccess> requestAccess() async {
+    if (!isAvailable) return VideoNoteAccess.denied;
+    try {
+      final res = await _channel.invokeMapMethod<String, dynamic>('permission');
+      return VideoNoteAccess(
+        camera: res?['camera'] as bool? ?? false,
+        microphone: res?['microphone'] as bool? ?? false,
+      );
+    } catch (e) {
+      logger.w('NativeVideoNoteRecorder.requestAccess: $e');
+      return VideoNoteAccess.denied;
+    }
+  }
+
+  Future<bool> init({bool front = true, int size = 480, int fps = 30}) async {
+    if (!isAvailable) return false;
+    final res = await _channel.invokeMapMethod<String, dynamic>('init', {
+      'front': front,
+      'size': size,
+      'fps': fps,
+    });
+    textureId = res?['textureId'] as int?;
+    hasFlash = res?['hasFlash'] as bool? ?? false;
+    return textureId != null;
+  }
+
+  Future<bool> switchCamera() async {
+    if (!isAvailable) return false;
+    try {
+      await _channel.invokeMethod('switch');
+      return true;
+    } catch (e) {
+      logger.w('NativeVideoNoteRecorder.switchCamera: $e');
+      return false;
+    }
+  }
+
+  Future<bool> setTorch(bool on) async {
+    if (!isAvailable || !hasFlash) return false;
+    try {
+      return await _channel.invokeMethod<bool>('torch', {'on': on}) ?? false;
+    } catch (e) {
+      logger.w('NativeVideoNoteRecorder.setTorch: $e');
+      return false;
+    }
+  }
+
+  Future<void> start() async {
+    if (!isAvailable) {
+      throw PlatformException(
+        code: 'UNSUPPORTED',
+        message: 'video notes are not supported on this platform',
+      );
+    }
+    await _channel.invokeMethod('start');
+  }
+
+  Future<String?> stop() async {
+    if (!isAvailable) return null;
+    return _channel.invokeMethod<String>('stop');
+  }
+
+  Future<void> dispose() async {
+    if (!isAvailable) return;
+    try {
+      await _channel.invokeMethod('dispose');
+    } catch (_) {}
+    textureId = null;
+    hasFlash = false;
+  }
+}

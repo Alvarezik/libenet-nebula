@@ -1,0 +1,126 @@
+name: Verify LibeNet Nebula
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+permissions:
+  contents: read
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.3'
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - name: Fetch pinned rlottie source for source-archive checkouts
+        run: bash scripts/prepare_native.sh
+      - run: python3 scripts/check_rebrand.py
+      - run: python3 scripts/security_audit.py
+      - run: python3 scripts/check_vpn_privacy.py
+      - run: python3 scripts/check_sensitive_storage.py
+      - run: python3 scripts/check_feature_fusion.py
+      - run: python3 scripts/check_protocol_contract.py
+      - run: python3 scripts/check_privacy_backups.py
+      - run: python3 scripts/check_account_purge.py
+      - run: python3 scripts/check_contacts_migration.py
+      - run: python3 scripts/check_dart_source_shape.py
+      - run: python3 scripts/check_release_readiness.py
+      - run: python3 scripts/check_integrated_release.py
+      - run: python3 scripts/check_developer_suite.py
+      - run: python3 scripts/check_deleted_archive_explorer.py
+      - run: python3 scripts/check_deleted_archive_integrity.py
+      - run: python3 scripts/check_nebula_studio.py
+      - run: python3 scripts/check_nebula_design.py
+      - run: python3 scripts/check_editorial_ui.py
+      - run: python3 scripts/check_nebula_theme_studio.py
+      - run: python3 scripts/check_chat_theme_scoping.py
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter test test/nebula_account_media_isolation_test.dart
+      - run: flutter build apk --debug --flavor nebula
+      - name: Archive APK only after successful build
+        uses: actions/upload-artifact@v4
+        with:
+          name: libenet-nebula-debug-apk
+          path: build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
+  android-sqlcipher-device:
+    # Separate gate: this exercises platform channels and SQLCipher native code.
+    # A green Python check or Flutter VM test is not a substitute.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.3'
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+      - run: bash scripts/prepare_native.sh
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: flutter test integration_test/nebula_sqlcipher_device_test.dart -d emulator-5554 --dart-define=LIBENET_ENABLE_SQLCIPHER=true
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --manifest-path native/libenet_pulse/Cargo.toml --all-features
+      - run: cargo check --manifest-path native/libenet_bridge/rust/Cargo.toml
+      - run: cargo check --manifest-path native/libenet_crypto/rust/Cargo.toml
+
+  upstream-review:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check upstream commits against observed baseline
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/check_upstream.py
+      # A changed upstream intentionally fails the job. Never auto-merge
+      # protocol updates: require FFI, integration and behavioral tests.
+
+  ios-native-syntax:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse iOS AppDelegate Swift syntax
+        run: swiftc -frontend -parse ios/Runner/AppDelegate.swift
+      # Syntax-only: a full iOS archive/signing build still requires provisioning.

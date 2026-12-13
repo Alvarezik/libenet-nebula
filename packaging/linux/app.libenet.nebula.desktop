@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=LibeNet Nebula
+GenericName=MAX client
+Comment=Independent MAX client with a space-cyan design
+Exec=LibeNetNebula
+Icon=app.libenet.nebula
+StartupWMClass=app.libenet.nebula
+StartupNotify=true
+Terminal=false
+Categories=Network;InstantMessaging;
