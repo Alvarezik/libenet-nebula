@@ -1,0 +1,8 @@
+{
+  "observed_at": "2026-12-11",
+  "comment": "These are observed GitHub heads, NOT verified vendor commit identities. Do not auto-merge.",
+  "observed_commits": {
+    "KometTeam/Komet": "ee62a08d31a673b1653f1560f0b6aa76bf1768cf",
+    "KometTeam/kolibri": "7ffa90e69204f6e07a38b0927ab62bf41b47bbe0"
+  }
+}
