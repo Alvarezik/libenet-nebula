@@ -38,13 +38,13 @@ Set<String> _androidComponents() {
     'android/app/src/main/AndroidManifest.xml',
   ).readAsStringSync();
   return RegExp(
-    r'android:name="ru\.libenet\.app\.(\w+)"',
+    r'android:name="app\.libenet\.nebula\.(\w+)"',
   ).allMatches(manifest).map((m) => m.group(1)!).toSet();
 }
 
 Set<String> _androidIconKeys() {
   final source = File(
-    'android/app/src/main/kotlin/ru/libenet/app/MainActivity.kt',
+    'android/app/src/main/kotlin/app/libenet/nebula/MainActivity.kt',
   ).readAsStringSync();
   final start = source.indexOf('iconComponents = mapOf(');
   expect(start, isNonNegative, reason: 'в MainActivity нет карты иконок');

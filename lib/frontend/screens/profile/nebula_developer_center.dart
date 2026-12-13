@@ -813,7 +813,7 @@ class _Notice extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
     ),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Icon(Symbols.info_outline, size: 19),
+      const Icon(Symbols.info, size: 19),
       const SizedBox(width: 12),
       Expanded(child: Text(message, style: const TextStyle(fontSize: 12, height: 1.45))),
     ]),

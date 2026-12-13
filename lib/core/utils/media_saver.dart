@@ -31,7 +31,7 @@ Future<MediaSaveResult> saveImageFromUrl(String url) async {
     if (file == null) {
       return const MediaSaveResult(ok: false, error: 'не удалось загрузить');
     }
-    return _persist(
+    return await _persist(
       file,
       saveName: 'avatar_${DateTime.now().millisecondsSinceEpoch}.jpg',
       kind: SaveMediaKind.image,
@@ -80,7 +80,7 @@ Future<MediaSaveResult> saveLocalImage(String path, {String? saveName}) async {
     if (!await file.exists()) {
       return const MediaSaveResult(ok: false, error: 'файл не найден');
     }
-    return _persist(
+    return await _persist(
       file,
       saveName: saveName ?? 'IMG_${DateTime.now().millisecondsSinceEpoch}.jpg',
       kind: SaveMediaKind.image,

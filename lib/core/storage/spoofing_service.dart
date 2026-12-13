@@ -192,7 +192,7 @@ class SpoofingService {
         final profile = SpoofProfile.fromJson(
           jsonDecode(raw) as Map<String, dynamic>,
         );
-        return _migrateVersion(prefs, scope, profile);
+        return await _migrateVersion(prefs, scope, profile);
       } catch (e) {
         logger.w('spoof profile read failed: $e');
       }

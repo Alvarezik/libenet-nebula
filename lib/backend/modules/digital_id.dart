@@ -75,7 +75,6 @@ class DigitalIdModule {
     String method,
     String path, {
     Object? body,
-    bool retry = true,
   }) async {
     throw const DigitalIdException(
       'OFFICIAL_INTEGRATION_REQUIRED',

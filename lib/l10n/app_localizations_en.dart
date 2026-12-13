@@ -1013,7 +1013,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearancePreviewNotBad => 'Not bad at all!';
 
   @override
-  String get callLibeNetDetectedNotification => 'This person uses LibeNet Nebula! :3';
+  String get callLibeNetDetectedNotification =>
+      'This person uses LibeNet Nebula! :3';
 
   @override
   String get callStatusConnecting => 'Connecting';

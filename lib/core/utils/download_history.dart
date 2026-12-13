@@ -366,7 +366,6 @@ class DownloadHistory {
     if (accountId == null) return;
     final revision = AccountDataScope.revision;
     final contents = jsonEncode(records.value.map((item) => item.toJson()).toList());
-    final prefs = await SharedPreferences.getInstance();
     if (revision != AccountDataScope.revision) return;
     try {
       await _secureWrite(_keyFor(accountId), contents);

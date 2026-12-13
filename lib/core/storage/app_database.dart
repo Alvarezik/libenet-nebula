@@ -258,7 +258,7 @@ class AppDatabase {
           target,
           version: 25,
           onOpen: _configureOpen,
-          onCreate: _createTables,
+          onCreate: (db, _) => _createTables(db),
           onUpgrade: _upgrade,
         )
       : cipher.openDatabase(
@@ -266,7 +266,7 @@ class AppDatabase {
           password: cipherLocation.password,
           version: 25,
           onOpen: _configureOpen,
-          onCreate: _createTables,
+          onCreate: (db, _) => _createTables(db),
           onUpgrade: _upgrade,
         ));
     if (cipherLocation != null) {
@@ -940,7 +940,7 @@ class AppDatabase {
           '${updateCols.map((c) => '$c = ?').join(', ')} '
           'WHERE id = ? AND account_id = ?';
       final insertSql = 'INSERT OR IGNORE INTO chats_cache (${cols.join(', ')}) '
-          'VALUES (${List.filled(cols.length, '?').join(', ')})';
+          'VALUES ($placeholders)';
       await db.transaction((txn) async {
         final batch = txn.batch();
         for (final row in rows) {

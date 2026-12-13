@@ -7243,7 +7243,7 @@ class _SelectableMessageRow extends StatefulWidget {
   final VoidCallback onEnterSelection;
   final void Function(Offset globalPosition) onStartTextSelection;
   final void Function(Offset? globalPosition) onDragTextSelection;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
   final VoidCallback? onEdit;
   final VoidCallback? onReply;
   final VoidCallback? onForward;

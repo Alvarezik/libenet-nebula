@@ -19,7 +19,6 @@ import '../../../core/storage/draft_store.dart';
 import '../../../core/config/app_phonebook_names.dart';
 import '../../../core/config/app_link_preview.dart';
 import '../../../core/contacts/device_contacts_service.dart';
-import 'package:permission_handler/permission_handler.dart';
 import '../../../main.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/settings_card.dart';

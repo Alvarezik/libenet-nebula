@@ -156,7 +156,7 @@ class NebulaThemeProfile {
       map[slot] = value.toARGB32();
     }
     map['preset'] = NebulaThemePreset.custom.name;
-    return fromJson(map);
+    return NebulaThemeProfile.fromJson(map);
   }
 
   NebulaThemeProfile copyWith({
