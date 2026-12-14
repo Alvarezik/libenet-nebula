@@ -5395,10 +5395,33 @@ class _ChatScreenState extends State<ChatScreen>
 
     // TODO: Локализация
     // TODO: Cклонения
-    final mq = MediaQuery.of(context);
-    final bottomInset = _keyboardReserve > 0
-        ? math.max(mq.viewInsets.bottom, _keyboardReserve)
-        : mq.viewInsets.bottom;
+    final bodyShell = Theme(
+      data: theme,
+      child: RepaintBoundary(
+        key: _prank.captureKey,
+        child: ValueListenableBuilder<bool>(
+          valueListenable: AppSwipeBackDesktop.current,
+          builder: (context, desktopSwipe, child) => SwipeToPop(
+            enabled: widget.embedded && desktopSwipe,
+            onPop: widget.onClose,
+            child: child!,
+          ),
+          child: AnimatedBuilder(
+            animation: _searchAnim,
+            child: LottieHoldScope(
+              isHeld: _animojiHold,
+              child: underlap ? _buildUnderlapBody() : _buildColorBody(),
+            ),
+            builder: (context, body) => Scaffold(
+              backgroundColor: cs.surface,
+              extendBodyBehindAppBar: underlap,
+              appBar: _buildAppBar(cs),
+              body: body,
+            ),
+          ),
+        ),
+      ),
+    );
     return ListenableBuilder(
       listenable: Listenable.merge([
         _selectedIds,
@@ -5422,37 +5445,19 @@ class _ChatScreenState extends State<ChatScreen>
         },
         child: child!,
       ),
-      child: MediaQuery(
-        data: mq.copyWith(
-          viewInsets: mq.viewInsets.copyWith(bottom: bottomInset),
-        ),
-        child: Theme(
-          data: theme,
-          child: RepaintBoundary(
-            key: _prank.captureKey,
-            child: ValueListenableBuilder<bool>(
-              valueListenable: AppSwipeBackDesktop.current,
-              builder: (context, desktopSwipe, child) => SwipeToPop(
-                enabled: widget.embedded && desktopSwipe,
-                onPop: widget.onClose,
-                child: child!,
-              ),
-              child: AnimatedBuilder(
-                animation: _searchAnim,
-                child: LottieHoldScope(
-                  isHeld: _animojiHold,
-                  child: underlap ? _buildUnderlapBody() : _buildColorBody(),
-                ),
-                builder: (context, body) => Scaffold(
-                  backgroundColor: cs.surface,
-                  extendBodyBehindAppBar: underlap,
-                  appBar: _buildAppBar(cs),
-                  body: body,
-                ),
-              ),
+      child: Builder(
+        builder: (mqContext) {
+          final mq = MediaQuery.of(mqContext);
+          final bottomInset = _keyboardReserve > 0
+              ? math.max(mq.viewInsets.bottom, _keyboardReserve)
+              : mq.viewInsets.bottom;
+          return MediaQuery(
+            data: mq.copyWith(
+              viewInsets: mq.viewInsets.copyWith(bottom: bottomInset),
             ),
-          ),
-        ),
+            child: bodyShell,
+          );
+        },
       ),
     );
   }

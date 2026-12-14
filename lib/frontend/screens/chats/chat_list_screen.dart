@@ -1611,6 +1611,7 @@ class _ChatListScreenState extends State<ChatListScreen>
       return;
     }
     if (!banner.isUpdate) return;
+    showCustomNotification(context, AppLocalizations.of(context)!.updateChecking);
 
     final result = await UpdateChecker.checkNow();
     if (!mounted) return;

@@ -17,7 +17,6 @@ import 'small_spinner.dart';
 import 'lottie_image.dart';
 import 'sticker_peek.dart';
 import '../../core/config/app_frost.dart';
-import 'liquid_glass.dart';
 
 class _DragScrollBehavior extends MaterialScrollBehavior {
   const _DragScrollBehavior();
@@ -170,9 +169,11 @@ class _StickerPanelState extends State<StickerPanel>
       await stickersModule.ensureLoaded();
       if (!mounted) return;
       _buildSections();
+      _shimmer.stop();
       setState(() => _loading = false);
     } catch (e) {
       if (!mounted) return;
+      _shimmer.stop();
       setState(() {
         _loading = false;
         _error = e;
@@ -252,10 +253,11 @@ class _StickerPanelState extends State<StickerPanel>
     final cs = Theme.of(context).colorScheme;
     return SizedBox(
       height: widget.height,
-      child: GlassSurface(
-        liquid: false,
-        frostTint: AppFrost.glassTint(cs),
-        border: Border(top: AppFrost.hairline(cs)),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerLow,
+          border: Border(top: AppFrost.hairline(cs)),
+        ),
         child: SafeArea(
           top: false,
           child: Column(

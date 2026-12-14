@@ -20,20 +20,23 @@ class StickerPanelView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    stickers.maxHeight = media.size.height - media.padding.top - 160;
+    final size = MediaQuery.sizeOf(context);
+    final topPad = MediaQuery.paddingOf(context).top;
+    stickers.maxHeight = size.height - topPad - 160;
 
     return AnimatedBuilder(
       animation: stickers.anim,
-      child: LottieHoldScope(
-        isHeld: stickers.panelHold,
-        child: ValueListenableBuilder<double>(
-          valueListenable: stickers.panelHeight,
-          builder: (context, height, _) => StickerPanel(
-            height: height,
-            onStickerTap: onStickerTap,
-            onEmojiTap: onEmojiTap,
-            onResize: stickers.resizeBy,
+      child: RepaintBoundary(
+        child: LottieHoldScope(
+          isHeld: stickers.panelHold,
+          child: ValueListenableBuilder<double>(
+            valueListenable: stickers.panelHeight,
+            builder: (context, height, _) => StickerPanel(
+              height: height,
+              onStickerTap: onStickerTap,
+              onEmojiTap: onEmojiTap,
+              onResize: stickers.resizeBy,
+            ),
           ),
         ),
       ),
