@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/config/debug_test.dart';
+import '../../core/push/push_service.dart';
 import '../../core/utils/update_checker.dart';
 import '../screens/chats/chat_list_screen.dart';
 import '../screens/chats/chat_screen.dart';
@@ -58,7 +59,9 @@ class _AdaptiveShellState extends State<AdaptiveShell> {
   Future<void> _maybeCheckUpdate() async {
     if (DebugTest.enabled) return;
     final update = await UpdateChecker.check();
-    if (update == null || !mounted) return;
+    if (update == null) return;
+    unawaited(showUpdateAvailableNotification(update));
+    if (!mounted) return;
     await showUpdateDialog(context, update);
   }
 

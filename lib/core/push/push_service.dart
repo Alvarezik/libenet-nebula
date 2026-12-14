@@ -18,10 +18,15 @@ import '../storage/app_instance.dart';
 import '../storage/token_storage.dart';
 import '../transport/tls_config.dart';
 import '../utils/logger.dart';
+import '../utils/update_checker.dart';
 
 const _channelId = 'libenet_messages';
 const _channelName = 'Сообщения';
+const _updateChannelId = 'libenet_updates';
+const _updateChannelName = 'Обновления';
+const _updateNotifId = 900001;
 const _prefsTokenKey = 'fcm_push_token';
+const _prefsUpdateNotifiedTagKey = 'update_notified_tag';
 
 Future<void> _clearHistory(int chatId) async {
   final prefs = await SharedPreferences.getInstance();
@@ -291,5 +296,41 @@ class PushService {
   Future<void> _persistToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefsTokenKey, token);
+  }
+}
+
+Future<void> showUpdateAvailableNotification(AppUpdateInfo info) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getString(_prefsUpdateNotifiedTagKey) == info.tag) return;
+    await initLocalNotificationActions();
+    final plugin = FlutterLocalNotificationsPlugin();
+    await plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(
+          const AndroidNotificationChannel(
+            _updateChannelId,
+            _updateChannelName,
+            importance: Importance.high,
+          ),
+        );
+    await plugin.show(
+      id: _updateNotifId,
+      title: 'Доступно обновление LibeNet Nebula v${info.version}',
+      body: 'Вышла новая версия на GitHub — откройте приложение для установки',
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _updateChannelId,
+          _updateChannelName,
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+      ),
+    );
+    await prefs.setString(_prefsUpdateNotifiedTagKey, info.tag);
+  } catch (e) {
+    logger.w('Update notification failed: $e');
   }
 }

@@ -167,3 +167,4 @@ test/live_server_probe_test.dart
 pubspec_overrides.yaml
 .cargo/
 third_party/libenet/
+third_party/rlottie/
