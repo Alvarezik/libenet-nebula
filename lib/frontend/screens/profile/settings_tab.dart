@@ -184,10 +184,10 @@ class _SettingsTabState extends State<SettingsTab> with SpectrumSurface {
         _versionSecretTapCount = 0;
         _versionSecretTapResetTimer?.cancel();
         _debugMenuVisible = !_debugMenuVisible;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(_debugMenuVisible ? 'Nebula Lab разблокирована' : 'Nebula Lab скрыта'),
-          duration: const Duration(seconds: 2),
-        ));
+        showCustomNotification(
+          context,
+          _debugMenuVisible ? 'Nebula Lab разблокирована' : 'Nebula Lab скрыта',
+        );
       }
     });
   }

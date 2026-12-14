@@ -220,9 +220,9 @@ class _LoginSuccessScreenState extends State<LoginSuccessScreen>
             color: cs.primary.withValues(alpha: opacity * 0.25),
             boxShadow: [
               BoxShadow(
-                color: cs.primary.withValues(alpha: opacity * 0.4),
-                blurRadius: 60,
-                spreadRadius: 8,
+                color: cs.primary.withValues(alpha: opacity * 0.35),
+                blurRadius: 20,
+                spreadRadius: 4,
               ),
             ],
           ),
@@ -232,12 +232,14 @@ class _LoginSuccessScreenState extends State<LoginSuccessScreen>
   }
 
   Widget _buildParticles(ColorScheme cs) {
-    return IgnorePointer(
-      child: CustomPaint(
-        size: const Size(220, 220),
-        painter: _ParticlesPainter(
-          progress: _particles.value,
-          color: cs.primary,
+    return RepaintBoundary(
+      child: IgnorePointer(
+        child: CustomPaint(
+          size: const Size(220, 220),
+          painter: _ParticlesPainter(
+            progress: _particles.value,
+            color: cs.primary,
+          ),
         ),
       ),
     );

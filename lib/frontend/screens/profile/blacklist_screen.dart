@@ -133,11 +133,11 @@ class _BlacklistScreenState extends State<BlacklistScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Symbols.block, size: 48, color: cs.outline, weight: 400),
+            Icon(Symbols.block, size: 48, color: cs.onSurfaceVariant, weight: 400),
             const SizedBox(height: 12),
             Text(
               AppLocalizations.of(context)!.blacklistEmpty,
-              style: TextStyle(color: cs.outline, fontSize: 15),
+              style: TextStyle(color: cs.onSurfaceVariant, fontSize: 15),
             ),
           ],
         ),

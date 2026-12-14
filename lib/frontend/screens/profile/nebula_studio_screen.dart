@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/config/libenet_palette.dart';
 
 import '../../design/nebula_components.dart';
+import '../../widgets/custom_notification.dart';
 import 'nebula_design_gallery_screen.dart';
 import '../../../core/modules/nebula_modules.dart';
 import '../../../core/storage/token_storage.dart';
@@ -34,8 +35,7 @@ class NebulaStudioScreen extends StatelessWidget {
         final id = await TokenStorage.getActiveAccountId();
         if (!context.mounted) return;
         if (id == null) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Сначала выбери аккаунт')));
+          showCustomNotification(context, 'Сначала выбери аккаунт');
           return;
         }
         screen = NebulaArchiveProScreen(accountId: id);

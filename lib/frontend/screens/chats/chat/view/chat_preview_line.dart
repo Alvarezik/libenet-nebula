@@ -167,7 +167,7 @@ class ChatPreviewLine extends StatelessWidget {
       child: Icon(
         previewKindIcon(preview.kind),
         size: size,
-        color: cs.outline,
+        color: cs.onSurfaceVariant,
         weight: 500,
       ),
     );

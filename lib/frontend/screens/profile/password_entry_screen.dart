@@ -515,7 +515,7 @@ class _PasswordEntryScreenState extends State<PasswordEntryScreen> {
                   ),
                   Icon(
                     Symbols.chevron_right,
-                    color: cs.outline,
+                    color: cs.onSurfaceVariant,
                     size: 20,
                     weight: 400,
                   ),

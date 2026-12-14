@@ -2936,7 +2936,7 @@ class _ChatListScreenState extends State<ChatListScreen>
             ),
             TextSpan(
               text: draft,
-              style: TextStyle(color: cs.outline),
+              style: TextStyle(color: cs.onSurfaceVariant),
             ),
           ],
           style: const TextStyle(
@@ -2957,7 +2957,7 @@ class _ChatListScreenState extends State<ChatListScreen>
       media: media,
       italic: messageItalic,
       style: TextStyle(
-        color: cs.outline,
+        color: cs.onSurfaceVariant,
         fontSize: 14,
         fontWeight: FontWeight.w400,
         height: 1.2,

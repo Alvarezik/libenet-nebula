@@ -239,7 +239,7 @@ class _AddContactCardState extends State<_AddContactCard> {
                 isCollapsed: true,
                 border: InputBorder.none,
                 hintText: _country.phoneMask.replaceAll('#', '0'),
-                hintStyle: TextStyle(color: cs.outline, fontSize: 16),
+                hintStyle: TextStyle(color: cs.onSurfaceVariant, fontSize: 16),
               ),
             ),
           ),

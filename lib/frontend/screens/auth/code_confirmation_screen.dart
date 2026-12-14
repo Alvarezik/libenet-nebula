@@ -338,7 +338,7 @@ class _CodeConfirmationScreenState extends State<CodeConfirmationScreen>
               Text(
                 l10n.codeConfirmationSmsSent,
                 style: TextStyle(
-                  color: cs.outline,
+                  color: cs.onSurfaceVariant,
                   fontSize: 15,
                   fontWeight: FontWeight.w400,
                   height: 1.4,
@@ -486,7 +486,7 @@ class _CodeConfirmationScreenState extends State<CodeConfirmationScreen>
                 child: AnimatedDefaultTextStyle(
                   duration: const Duration(milliseconds: 200),
                   style: TextStyle(
-                    color: _timerSeconds > 0 ? cs.outline : cs.tertiary,
+                    color: _timerSeconds > 0 ? cs.onSurfaceVariant : cs.tertiary,
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
                   ),

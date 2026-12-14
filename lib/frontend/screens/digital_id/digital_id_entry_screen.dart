@@ -3,6 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../digital_id/digital_id_web_screen.dart';
+import '../../widgets/custom_notification.dart';
 
 /// Deliberately separate from a government-issued ID viewer.
 /// A third-party client cannot claim verified identity without an approved API.
@@ -15,9 +16,7 @@ class DigitalIdEntryScreen extends StatelessWidget {
       mode: LaunchMode.externalApplication,
     );
     if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Не удалось открыть официальный MAX')),
-      );
+      showCustomNotification(context, 'Не удалось открыть официальный MAX');
     }
   }
 

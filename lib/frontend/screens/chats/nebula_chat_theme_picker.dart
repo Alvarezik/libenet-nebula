@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/config/nebula_theme_config.dart';
 import '../../../core/storage/nebula_chat_theme_store.dart';
+import '../../widgets/custom_notification.dart';
 
 /// Theme selection is never sent to MAX. Each account/chat has independent
 /// local state; normal/guest accounts without an ID cannot persist a choice.
@@ -53,8 +54,10 @@ class _NebulaChatThemePickerState extends State<NebulaChatThemePicker> {
     }
     if (!mounted) return;
     if (!store.securePersistenceAvailable.value) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:
-        Text('Защищённое хранилище недоступно. Настройка останется только в памяти.')));
+      showCustomNotification(
+        context,
+        'Защищённое хранилище недоступно. Настройка останется только в памяти.',
+      );
     }
     Navigator.of(context).pop();
   }

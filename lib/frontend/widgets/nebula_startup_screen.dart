@@ -113,20 +113,22 @@ class _NebulaStartupScreenState extends State<NebulaStartupScreen>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    SizedBox(
-                      width: 112,
-                      height: 2,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: disableMotion
-                            ? ColoredBox(color: cs.primary)
-                            : LinearProgressIndicator(
-                                minHeight: 2,
-                                backgroundColor: cs.onSurface.withAlpha(24),
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  cs.primary,
+                    RepaintBoundary(
+                      child: SizedBox(
+                        width: 112,
+                        height: 2,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(2),
+                          child: disableMotion
+                              ? ColoredBox(color: cs.primary)
+                              : LinearProgressIndicator(
+                                  minHeight: 2,
+                                  backgroundColor: cs.onSurface.withAlpha(24),
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    cs.primary,
+                                  ),
                                 ),
-                              ),
+                        ),
                       ),
                     ),
                     if (widget.statusText != null &&

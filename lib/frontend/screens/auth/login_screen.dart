@@ -894,7 +894,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         _selectedCountry,
                                       ),
                                       hintStyle: TextStyle(
-                                        color: cs.outline,
+                                        color: cs.onSurfaceVariant,
                                         fontSize: 15,
                                         fontWeight: FontWeight.w400,
                                       ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../widgets/connection_status.dart';
+import '../../widgets/custom_notification.dart';
 
 import '../../../core/config/libenet_settings.dart';
 import '../../../core/privacy/privacy_guard.dart';
@@ -78,9 +79,7 @@ class LibeNetSettingsScreen extends StatelessWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Не удалось изменить PIN: $e')),
-        );
+        showCustomNotification(context, 'Не удалось изменить PIN: $e');
       }
     }
   }
@@ -279,8 +278,9 @@ class LibeNetSettingsScreen extends StatelessWidget {
                     onChanged: (v) async {
                       final applied = await NebulaPrivacy.setProtectedScreen(v);
                       if (!applied && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Не удалось изменить защиту экрана')),
+                        showCustomNotification(
+                          context,
+                          'Не удалось изменить защиту экрана',
                         );
                       }
                     },

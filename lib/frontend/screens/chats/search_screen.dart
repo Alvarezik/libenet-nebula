@@ -243,7 +243,7 @@ class _SearchScreenState extends State<SearchScreen> {
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             hintText: 'Поиск',
-            hintStyle: TextStyle(color: cs.outline, fontSize: 16),
+            hintStyle: TextStyle(color: cs.onSurfaceVariant, fontSize: 16),
             border: InputBorder.none,
             isDense: true,
           ),
@@ -371,9 +371,9 @@ class _SearchScreenState extends State<SearchScreen> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 48, color: cs.outline),
+        Icon(icon, size: 48, color: cs.onSurfaceVariant),
         const SizedBox(height: 12),
-        Text(text, style: TextStyle(color: cs.outline, fontSize: 15)),
+        Text(text, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 15)),
       ],
     ),
   );

@@ -4,6 +4,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../backend/modules/outbox.dart';
 import '../../../core/storage/app_database.dart';
 import '../../../core/storage/token_storage.dart';
+import '../../widgets/custom_notification.dart';
 
 /// Inspection only: no content or tokens are uploaded to a diagnostics server.
 /// Retry is explicit because a timed-out message may already have been accepted.
@@ -58,9 +59,7 @@ class _NebulaOutboxScreenState extends State<NebulaOutboxScreen> {
       await OutboxService.instance.flush();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Не удалось повторить отправку')),
-        );
+        showCustomNotification(context, 'Не удалось повторить отправку');
       }
     } finally {
       if (mounted) setState(() { _sending = false; _refresh(); });
