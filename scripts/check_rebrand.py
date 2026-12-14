@@ -63,8 +63,10 @@ require('namespace = "app.libenet.nebula"' in android_gradle, 'Android namespace
 require('applicationId = "app.libenet.nebula"' in android_gradle, 'Android applicationId')
 require('create("nebula")' in android_gradle, 'Android nebula flavor')
 require((root / 'android/app/src/nebula/AndroidManifest.xml').exists(), 'Android flavor source set')
-require('com.google.gms.google-services' not in android_gradle, 'No inherited Google Services plugin')
-require(not list(root.glob('android/**/google-services.json')), 'No inherited Firebase credentials')
+for gs_path in root.glob('android/**/google-services.json'):
+    gs_text = gs_path.read_text(encoding='utf-8')
+    require('app.libenet.nebula' in gs_text, f'{gs_path.name} belongs to app.libenet.nebula')
+    require('ru.oneme.app' not in gs_text, f'{gs_path.name} has no inherited upstream ID')
 
 for path in ('ios/Runner/Info.plist', 'macos/Runner/Info.plist'):
     with (root / path).open('rb') as f:

@@ -10,6 +10,7 @@ import '../../../core/diagnostics/nebula_network_inspector.dart';
 import '../../../core/modules/nebula_modules.dart';
 import '../../../core/privacy/nebula_app_lock.dart';
 import '../../../core/privacy/nebula_privacy.dart';
+import '../../widgets/custom_notification.dart';
 import '../../../core/push/fkm_controller.dart';
 import '../../../core/storage/nebula_cipher_database.dart';
 import 'libenet_settings_screen.dart';
@@ -65,8 +66,10 @@ class _NebulaNetworkInspectorState extends State<NebulaNetworkInspectorScreen> {
                     await Clipboard.setData(ClipboardData(
                       text: monitor.exportFiltered(errorsOnly: errorsOnly)));
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text('Отфильтрованные метаданные скопированы')));
+                    showCustomNotification(
+                      context,
+                      'Отфильтрованные метаданные скопированы',
+                    );
                   }, icon: const Icon(Icons.copy_outlined)),
                 IconButton(tooltip: 'Очистить', onPressed: monitor.clear,
                     icon: const Icon(Icons.delete_outline)),
@@ -156,8 +159,7 @@ class NebulaBackgroundScreen extends StatelessWidget {
                 onChanged: FkmController.instance.isSupported ? (v) async {
                   final ok = await FkmController.instance.setEnabled(v);
                   if (!ok && ctx.mounted) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(
-                      content: Text('Нужно разрешение на уведомления')));
+                    showCustomNotification(ctx, 'Нужно разрешение на уведомления');
                   }
                 } : null,
               ),

@@ -54,4 +54,27 @@ abstract final class LibeNetPalette {
     outline: const Color(0xFF87A9B1),
     outlineVariant: const Color(0xFFB5D2D7),
   );
+
+  static Color readableOn(Color color, Color background, {double minRatio = 4.5}) {
+    if (_contrastRatio(color, background) >= minRatio) return color;
+    final hsl = HSLColor.fromColor(color);
+    final lighten = background.computeLuminance() < 0.5;
+    for (var i = 1; i <= 20; i++) {
+      final delta = (i / 20) * (lighten ? (1.0 - hsl.lightness) : hsl.lightness);
+      final nextL = lighten
+          ? (hsl.lightness + delta).clamp(0.0, 1.0)
+          : (hsl.lightness - delta).clamp(0.0, 1.0);
+      final candidate = hsl.withLightness(nextL).toColor();
+      if (_contrastRatio(candidate, background) >= minRatio) return candidate;
+    }
+    return lighten ? ice : ink;
+  }
+
+  static double _contrastRatio(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    final bright = la > lb ? la : lb;
+    final dark = la > lb ? lb : la;
+    return (bright + 0.05) / (dark + 0.05);
+  }
 }

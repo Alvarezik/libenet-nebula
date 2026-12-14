@@ -11,6 +11,7 @@ class AppUpdateInfo {
   final String url;
   final String notes;
   final Map<String, String> assets;
+  final Map<String, int> assetSizes;
 
   const AppUpdateInfo({
     required this.version,
@@ -19,6 +20,7 @@ class AppUpdateInfo {
     required this.url,
     required this.notes,
     required this.assets,
+    this.assetSizes = const {},
   });
 }
 
@@ -39,8 +41,14 @@ class UpdateCheckResult {
 }
 
 abstract class UpdateChecker {
-  static const String _owner = String.fromEnvironment('LIBENET_RELEASE_OWNER');
-  static const String _repo = String.fromEnvironment('LIBENET_RELEASE_REPO');
+  static const String _owner = String.fromEnvironment(
+    'LIBENET_RELEASE_OWNER',
+    defaultValue: 'Alvarezik',
+  );
+  static const String _repo = String.fromEnvironment(
+    'LIBENET_RELEASE_REPO',
+    defaultValue: 'libenet-nebula',
+  );
   static const String _userAgent = 'LibeNetUpdateChecker';
 
   static const String _lastCheckKey = 'update_last_check_ms';
@@ -81,6 +89,7 @@ abstract class UpdateChecker {
       url: (release['html_url'] as String?) ?? _releasesPage,
       notes: (release['body'] as String?)?.trim() ?? '',
       assets: _parseAssets(release['assets']),
+      assetSizes: _parseAssetSizes(release['assets']),
     );
   }
 
@@ -184,6 +193,18 @@ abstract class UpdateChecker {
       final name = entry['name'] as String?;
       final url = entry['browser_download_url'] as String?;
       if (name != null && url != null) result[name] = url;
+    }
+    return result;
+  }
+
+  static Map<String, int> _parseAssetSizes(dynamic raw) {
+    final result = <String, int>{};
+    if (raw is! List) return result;
+    for (final entry in raw) {
+      if (entry is! Map) continue;
+      final name = entry['name'] as String?;
+      final size = (entry['size'] as num?)?.toInt();
+      if (name != null && size != null && size > 0) result[name] = size;
     }
     return result;
   }

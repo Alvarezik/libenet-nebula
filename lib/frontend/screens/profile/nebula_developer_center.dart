@@ -10,6 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/config/libenet_palette.dart';
 import '../../../core/config/libenet_settings.dart';
+import '../../widgets/custom_notification.dart';
 import '../../../core/diagnostics/nebula_diagnostics.dart';
 import '../../../core/privacy/nebula_deleted_archive.dart';
 import '../../../core/privacy/nebula_deleted_media_vault.dart';
@@ -73,8 +74,9 @@ class _NebulaDeveloperCenterState extends State<NebulaDeveloperCenter>
       if (mounted) setState(() => _nativeCapture = enabled);
       await _readNativeEvents();
     } on PlatformException {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Не удалось изменить нативную диагностику')));
+      if (mounted) {
+        showCustomNotification(context, 'Не удалось изменить нативную диагностику');
+      }
     }
   }
 
@@ -119,9 +121,10 @@ class _NebulaDeveloperCenterState extends State<NebulaDeveloperCenter>
       text: '$exported\nANDROID BACKGROUND EVENTS (no payloads):\n$native',
     ));
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Отфильтрованный журнал скопирован. Проверьте его перед отправкой.'),
-      ));
+      showCustomNotification(
+        context,
+        'Отфильтрованный журнал скопирован. Проверьте его перед отправкой.',
+      );
     }
   }
 
@@ -685,8 +688,12 @@ class _NebulaDeveloperCenterState extends State<NebulaDeveloperCenter>
       NebulaDiagnostics.instance.record(NebulaLogSource.permissions,
         NebulaSeverity.info, 'Battery optimization exception: ${battery.name}');
     }
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Статусы записаны, если локальная диагностика включена')));
+    if (mounted) {
+      showCustomNotification(
+        context,
+        'Статусы записаны, если локальная диагностика включена',
+      );
+    }
   }
 
   Widget _systemTab(ColorScheme cs) => ListView(
@@ -771,8 +778,10 @@ class _NebulaDeveloperCenterState extends State<NebulaDeveloperCenter>
                   ok ? NebulaSeverity.info : NebulaSeverity.warning,
                   ok ? 'FKM изменён: $v' : 'FKM не разрешён системой');
                 if (!ok && ctx.mounted) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(
-                    content: Text('Для фонового режима разрешите уведомления')));
+                  showCustomNotification(
+                    ctx,
+                    'Для фонового режима разрешите уведомления',
+                  );
                 }
               } : null,
             ),

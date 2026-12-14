@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../design/nebula_components.dart';
 import '../../design/nebula_design_tokens.dart';
+import '../../widgets/custom_notification.dart';
 import 'libenet_settings_screen.dart';
 import 'nebula_theme_studio_screen.dart';
 
@@ -116,8 +117,7 @@ class NebulaDesignGalleryScreen extends StatelessWidget {
                   .join(' ');
                 await Clipboard.setData(ClipboardData(text: colors));
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Палитра скопирована')));
+                  showCustomNotification(context, 'Палитра скопирована');
                 }
               },
               icon: const Icon(Icons.copy_outlined),

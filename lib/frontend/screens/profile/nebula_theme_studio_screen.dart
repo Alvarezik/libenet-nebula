@@ -569,7 +569,7 @@ class _NebulaColorEditorState extends State<_NebulaColorEditor> {
     var raw = _hex.text.trim().replaceAll('#', '');
     if (raw.length == 6) raw = 'FF$raw';
     if (!RegExp(r'^[0-9A-Fa-f]{8}$').hasMatch(raw)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Введите HEX: #RRGGBB')));
+      showCustomNotification(context, 'Введите HEX: #RRGGBB');
       return false;
     }
     _change(HSVColor.fromColor(Color(int.parse(raw, radix: 16))));

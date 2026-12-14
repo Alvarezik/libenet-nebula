@@ -10,6 +10,7 @@ import '../../../core/privacy/nebula_deleted_archive.dart';
 import '../../../core/privacy/nebula_deleted_media_vault.dart';
 import '../../../core/storage/app_database.dart';
 import '../../../core/storage/token_storage.dart';
+import '../../widgets/custom_notification.dart';
 import '../../../core/storage/account_data_scope.dart';
 import '../../widgets/nebula_deleted_message_tile.dart';
 
@@ -270,11 +271,13 @@ class _NebulaDeletedArchiveExplorerState
         widget.accountId, senderId: _senderId, chatId: _chatId);
       await NebulaDeletedMediaVault.remove(widget.accountId, names);
       await _refresh();
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Локальные записи очищены')));
+      if (mounted) {
+        showCustomNotification(context, 'Локальные записи очищены');
+      }
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Не удалось очистить архив')));
+      if (mounted) {
+        showCustomNotification(context, 'Не удалось очистить архив');
+      }
     }
   }
 

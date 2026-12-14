@@ -38,4 +38,15 @@ void main() {
     final scheme = LibeNetPalette.darkScheme(base, accent: Colors.blue);
     expect(scheme.primary, Colors.blue);
   });
+
+  test('readableOn guarantees WCAG AA contrast against dark background', () {
+    final adjusted = LibeNetPalette.readableOn(
+      const Color(0xFF1A252B),
+      LibeNetPalette.voidBlack,
+    );
+    final l1 = adjusted.computeLuminance();
+    final l2 = LibeNetPalette.voidBlack.computeLuminance();
+    final ratio = (l1 > l2) ? (l1 + 0.05) / (l2 + 0.05) : (l2 + 0.05) / (l1 + 0.05);
+    expect(ratio, greaterThanOrEqualTo(4.5));
+  });
 }

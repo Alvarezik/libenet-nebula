@@ -7,6 +7,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'chat_screen.dart';
+import 'view/chat_list_widgets.dart';
 import 'search_screen.dart';
 import 'create_channel_flow.dart';
 import 'create_group_flow.dart';
@@ -1989,33 +1990,22 @@ class _ChatListScreenState extends State<ChatListScreen>
             SliverToBoxAdapter(child: _buildArchiveEntry(cs)),
           if (chats.isEmpty && !_isInitialLoading)
             SliverFillRemaining(
-              child: Center(
-                child: Text(
-                  'Кажется, тут пусто...',
-                  style: TextStyle(
-                    color: cs.onSurface.withValues(alpha: 0.6),
-                    fontSize: 16,
-                  ),
-                ),
-              ),
+              child: ChatListEmptyState(colorScheme: cs),
             )
           else
             SliverList(
               delegate: SliverChildBuilderDelegate(
                 (context, index) {
                   if (_isInitialLoading) {
-                    return ChatShimmerTile(shimmer: _shimmerController);
+                    return RepaintBoundary(
+                      child: ChatShimmerTile(shimmer: _shimmerController),
+                    );
                   }
 
                   if (hasSeparator && index == pinnedCount) {
-                    return Padding(
+                    return ChatListPinnedDivider(
                       key: const ValueKey('pinned_divider'),
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Divider(
-                        height: 1,
-                        thickness: 0.5,
-                        color: cs.outlineVariant.withValues(alpha: 0.5),
-                      ),
+                      colorScheme: cs,
                     );
                   }
 
@@ -2763,22 +2753,26 @@ class _ChatListScreenState extends State<ChatListScreen>
       itemCount: otherIndices.length + 1,
       itemBuilder: (context, index) {
         if (index == 0) {
-          return StorySelfTile(
-            preview: myIndex >= 0 ? previews[myIndex] : null,
-            selfInfo: selfInfo == null
-                ? null
-                : StoryOwnerInfo(
-                    name: 'Ваша история',
-                    avatarUrl: selfInfo.avatarUrl,
-                  ),
-            onOpen: (center) => _openStories(myIndex < 0 ? 0 : myIndex, center),
-            onAdd: _composeStory,
+          return RepaintBoundary(
+            child: StorySelfTile(
+              preview: myIndex >= 0 ? previews[myIndex] : null,
+              selfInfo: selfInfo == null
+                  ? null
+                  : StoryOwnerInfo(
+                      name: 'Ваша история',
+                      avatarUrl: selfInfo.avatarUrl,
+                    ),
+              onOpen: (center) => _openStories(myIndex < 0 ? 0 : myIndex, center),
+              onAdd: _composeStory,
+            ),
           );
         }
         final gi = otherIndices[index - 1];
-        return StoryRing(
-          preview: previews[gi],
-          onTap: (center) => _openStories(gi, center),
+        return RepaintBoundary(
+          child: StoryRing(
+            preview: previews[gi],
+            onTap: (center) => _openStories(gi, center),
+          ),
         );
       },
     );
@@ -2908,12 +2902,14 @@ class _ChatListScreenState extends State<ChatListScreen>
   }
 
   Widget _animateChatTile(String id, Widget child) {
-    return AnimatedChatTile(
-      key: ValueKey('chat_$id'),
-      id: id,
-      revision: _chatListRevision,
-      isNew: _enteringChatIds.contains(id),
-      child: child,
+    return RepaintBoundary(
+      child: AnimatedChatTile(
+        key: ValueKey('chat_$id'),
+        id: id,
+        revision: _chatListRevision,
+        isNew: _enteringChatIds.contains(id),
+        child: child,
+      ),
     );
   }
 
