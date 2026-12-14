@@ -27,6 +27,7 @@ class MediaCache {
   static final Map<String, Future<File?>> _inFlight = {};
   static final Set<String> _present = {};
   static final Map<String, ValueNotifier<bool>> _presence = {};
+  static final ValueNotifier<bool> _unscopedAbsent = ValueNotifier(false);
   static bool _legacyPruned = false;
 
   static int get _accountId => AccountDataScope.requireAccountId();
@@ -334,7 +335,8 @@ class MediaCache {
   }
 
   static ValueListenable<bool> presence(String name) {
-    final accountId = _accountId;
+    final accountId = AccountDataScope.activeId;
+    if (accountId == null) return _unscopedAbsent;
     final key = _cacheKey(accountId, name);
     return _presence.putIfAbsent(key, () {
       final notifier = ValueNotifier(_present.contains(key));

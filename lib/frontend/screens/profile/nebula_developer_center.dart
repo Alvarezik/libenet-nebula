@@ -657,6 +657,7 @@ class _NebulaDeveloperCenterState extends State<NebulaDeveloperCenter>
   Future<void> _clearArchived() async {
     final id = _accountId;
     if (id == null || await TokenStorage.getActiveAccountId() != id) return;
+    if (!mounted) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

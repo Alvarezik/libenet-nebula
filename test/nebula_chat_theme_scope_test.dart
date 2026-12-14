@@ -35,11 +35,11 @@ void main() {
     final base = ThemeData(colorScheme: ColorScheme.fromSeed(
       seedColor: Colors.red));
     final profile = NebulaThemeProfile.fromPreset(NebulaThemePreset.arctic);
-    await tester.pumpWidget(MaterialApp(theme: base, home: Row(children: [
-      Builder(builder: (context) => Text('outside:${Theme.of(context).colorScheme.primary.toARGB32()}')),
-      Theme(data: NebulaScopedChatTheme.apply(base, profile),
-        child: Builder(builder: (context) => Text('inside:${Theme.of(context).colorScheme.primary.toARGB32()}'))),
-    ])));
+    await tester.pumpWidget(MaterialApp(theme: base, home: Scaffold(body: Row(children: [
+      Expanded(child: Builder(builder: (context) => Text('outside:${Theme.of(context).colorScheme.primary.toARGB32()}'))),
+      Expanded(child: Theme(data: NebulaScopedChatTheme.apply(base, profile),
+        child: Builder(builder: (context) => Text('inside:${Theme.of(context).colorScheme.primary.toARGB32()}')))),
+    ]))));
     expect(find.text('inside:${profile.accent.toARGB32()}'), findsOneWidget);
     expect(find.text('outside:${base.colorScheme.primary.toARGB32()}'), findsOneWidget);
   });

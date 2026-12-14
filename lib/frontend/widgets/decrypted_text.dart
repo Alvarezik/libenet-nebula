@@ -52,6 +52,7 @@ class _DecryptedContentState extends State<DecryptedContent> {
     return ValueListenableBuilder<MessageDecryption?>(
       valueListenable: MessageDecryptionCache.instance.listenableFor(
         widget.messageId,
+        accountId: widget.accountId,
       ),
       builder: (context, decryption, _) => widget.builder(decryption),
     );

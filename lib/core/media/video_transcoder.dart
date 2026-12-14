@@ -269,7 +269,11 @@ class VideoTranscoder {
       }
       chain.add('scale=${spec.outWidth}:${spec.outHeight}');
       if (lut != null) {
-        chain.add("lut3d=file='${lut.path.replaceAll("'", r"\'")}'");
+        final escapedLut = lut.path
+            .replaceAll(r'\', '/')
+            .replaceAll(':', r'\:')
+            .replaceAll("'", r"\'");
+        chain.add("lut3d=file='$escapedLut'");
       }
       chain.add('format=yuv420p');
 

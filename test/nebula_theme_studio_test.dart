@@ -81,6 +81,8 @@ void main() {
     expect(find.text('Nebula Theme Studio'), findsOneWidget);
     expect(find.text('Коллекция'), findsOneWidget);
     expect(find.text('Liquid Glass'), findsWidgets);
+    await tester.dragFrom(const Offset(10, 500), const Offset(0, -350));
+    await tester.pump();
     expect(find.text('Цвета'), findsOneWidget);
   });
 

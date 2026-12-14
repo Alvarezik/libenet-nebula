@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libenet_nebula/backend/modules/messages.dart';
+import 'package:libenet_nebula/core/config/app_link_preview.dart';
+import 'package:libenet_nebula/core/storage/account_data_scope.dart';
 import 'package:libenet_nebula/core/utils/text_format.dart';
 import 'package:libenet_nebula/frontend/widgets/attachment/bubbles/bubble_context.dart';
 import 'package:libenet_nebula/frontend/widgets/attachment/bubbles/call_bubble.dart';
@@ -429,6 +431,15 @@ void main() {
       testWidgets('decorates forwarded ${item.name} native bubble', (
         tester,
       ) async {
+        AccountDataScope.bind(1);
+        final prevLinkPreview = AppLinkPreview.current.value;
+        if (item.name == 'share') {
+          AppLinkPreview.current.value = true;
+        }
+        addTearDown(() {
+          AppLinkPreview.current.value = prevLinkPreview;
+          AccountDataScope.bind(null);
+        });
         final forwarded = ForwardedMessageAttachment(
           originalSenderId: 71,
           originalMessageId: 'synthetic-source-${item.name}',

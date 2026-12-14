@@ -41,8 +41,17 @@ class MessageDecryptionCache {
   static String _key(int accountId, String messageId) =>
       '$accountId:$messageId';
 
-  ValueListenable<MessageDecryption?> listenableFor(String messageId) =>
-      _entryFor(_key(AccountDataScope.requireAccountId(), messageId));
+  static final ValueNotifier<MessageDecryption?> _unscopedEmpty =
+      ValueNotifier<MessageDecryption?>(null);
+
+  ValueListenable<MessageDecryption?> listenableFor(
+    String messageId, {
+    int? accountId,
+  }) {
+    final effectiveId = accountId ?? AccountDataScope.activeId;
+    if (effectiveId == null) return _unscopedEmpty;
+    return _entryFor(_key(effectiveId, messageId));
+  }
 
   ValueNotifier<MessageDecryption?> _entryFor(String messageId) =>
       _entries[messageId] ??= ValueNotifier<MessageDecryption?>(null);

@@ -14,6 +14,7 @@ import 'chat_background_screen.dart';
 import '../../../core/config/nebula_theme_config.dart';
 import '../../../core/config/nebula_theme_accessibility.dart';
 import '../../design/nebula_design_tokens.dart';
+import '../../widgets/custom_notification.dart';
 
 /// Live, on-device editing. All profiles remain local unless the user explicitly
 /// copies their JSON. Theme data contains no accounts, messages or credentials.
@@ -88,8 +89,7 @@ class _NebulaThemeStudioScreenState extends State<NebulaThemeStudioScreen> {
 
   void _toast(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+    showCustomNotification(context, message);
   }
 
   Future<void> _pickColor(String slot) async {
@@ -477,7 +477,7 @@ class _ThemePreview extends StatelessWidget {
           decoration: BoxDecoration(color: p.accent.withValues(alpha: .15),
             borderRadius: BorderRadius.circular(35),
             border: Border.all(color: p.glow.withValues(alpha: .45), width: 1.5)),
-          child: AnimatedContainer(duration: duration, height: 470,
+          child: AnimatedContainer(duration: duration, height: 420,
             decoration: BoxDecoration(color: p.canvas,
               borderRadius: BorderRadius.circular(30)),
             child: ClipRRect(borderRadius: BorderRadius.circular(30),
@@ -497,20 +497,23 @@ class _ThemePreview extends StatelessWidget {
                     Icon(Icons.more_horiz_rounded, color: p.muted),
                   ])), p.cardRadius),
                 Expanded(child: Container(
-                  padding: const EdgeInsets.fromLTRB(14, 28, 14, 10),
+                  width: double.infinity,
                   decoration: BoxDecoration(gradient: p.gradient
                     ? LinearGradient(begin: Alignment.topLeft,
                         end: Alignment.bottomRight, colors: [
                           p.canvas, Color.lerp(p.canvas, p.accent, .12)!, p.canvas])
                     : null),
-                  child: Column(children: [
-                    Text('СЕГОДНЯ', style: TextStyle(fontSize: 10, color: p.muted)),
-                    const SizedBox(height: 18),
-                    bubble('Смотри, какую тему я собрал 👀', false),
-                    bubble('LibeNet Nebula · Liquid Glass ✨', true),
-                    bubble('Каждый цвет и радиус можно настроить.', false),
-                    const Spacer(),
-                  ]))),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+                    child: Column(children: [
+                      Text('СЕГОДНЯ', style: TextStyle(fontSize: 10, color: p.muted)),
+                      const SizedBox(height: 10),
+                      bubble('Смотри, какую тему я собрал 👀', false),
+                      bubble('LibeNet Nebula · Liquid Glass ✨', true),
+                      bubble('Каждый цвет и радиус можно настроить.', false),
+                    ]),
+                  ),
+                )),
                 glass(Container(margin: const EdgeInsets.fromLTRB(12, 2, 12, 9),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(color: p.composer.withValues(alpha: p.surfaceOpacity),
