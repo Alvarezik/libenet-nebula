@@ -38,7 +38,11 @@ class TokenStorage {
       _write(key, value);
 
   static Future<String?> readSecure(String key) async {
-    return _secure.read(key: key);
+    try {
+      return await _secure.read(key: key);
+    } on PlatformException {
+      return null;
+    }
   }
 
   static Future<void> deleteSecure(String key) async {
@@ -55,7 +59,12 @@ class TokenStorage {
 
   static Future<String?> readToken(int accountId) async {
     final key = '$_tokenPrefix$accountId';
-    final secured = await _secure.read(key: key);
+    String? secured;
+    try {
+      secured = await _secure.read(key: key);
+    } on PlatformException {
+      secured = null;
+    }
     if (secured != null) return secured;
 
     final prefs = await SharedPreferences.getInstance();

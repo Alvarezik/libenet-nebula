@@ -231,9 +231,10 @@ void main(List<String> args) async {
   // The original global download list mixed data from several accounts.
   await DownloadHistory.purgeLegacyMetadata();
   if (activeAccountId != null) {
-    // Legacy files are re-downloadable, never copy them to a new account.
     unawaited(MediaCache.ensureScopedCache().catchError((_) {}));
-    await ContactsModule.primeCacheFromDb(activeAccountId);
+    try {
+      await ContactsModule.primeCacheFromDb(activeAccountId);
+    } catch (_) {}
   }
   attachInfoCacheApi(api);
   chats.attachGlobalPushHandlers(api);
@@ -345,7 +346,11 @@ void main(List<String> args) async {
     showExtraInfoFuture,
     spectrumBackgroundFuture,
   ]);
-  await DeviceContactsService.loadFromStartup();
+  try {
+    await DeviceContactsService.loadFromStartup().timeout(
+      const Duration(seconds: 4),
+    );
+  } catch (_) {}
   await trafficCaptureFuture;
   await debugLogFuture;
   runApp(
@@ -1165,10 +1170,22 @@ class _StartupScreenState extends State<_StartupScreen> {
 
     unawaited(api.connect());
 
-    int? accountId = await TokenStorage.getActiveAccountId();
-
-    if (accountId == null || await TokenStorage.readToken(accountId) == null) {
-      accountId = await _recoverActiveAccount();
+    int? accountId;
+    try {
+      accountId = await TokenStorage.getActiveAccountId().timeout(
+        const Duration(seconds: 6),
+      );
+      if (accountId == null ||
+          await TokenStorage.readToken(accountId).timeout(
+                const Duration(seconds: 6),
+              ) ==
+              null) {
+        accountId = await _recoverActiveAccount().timeout(
+          const Duration(seconds: 6),
+        );
+      }
+    } catch (_) {
+      accountId = null;
     }
 
     if (!mounted) return;
