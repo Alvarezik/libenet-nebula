@@ -171,7 +171,20 @@ class _InformerBannerTileState extends State<InformerBannerTile>
         ),
       ),
     );
-    return Material(color: background, child: content);
+    return RepaintBoundary(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Material(
+          color: background,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: cs.primary.withValues(alpha: 0.22)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: content,
+        ),
+      ),
+    );
   }
 }
 

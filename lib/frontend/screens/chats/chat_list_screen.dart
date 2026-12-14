@@ -1838,37 +1838,40 @@ class _ChatListScreenState extends State<ChatListScreen>
                               onTap: (widget.forwardMode || _shareMode)
                                   ? null
                                   : _openSearch,
-                              child: GlossyPill(
-                                color: cs.surfaceContainerHighest,
-                                borderRadius: BorderRadius.circular(50),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                ),
-                                depth: 6,
-                                child: SizedBox(
-                                  height: 44,
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Symbols.search,
-                                        color: cs.outline,
-                                        size: 20,
-                                        weight: 400,
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Text(
-                                        widget.forwardMode
-                                            ? 'Пересылка...'
-                                            : 'Поиск',
-                                        style: TextStyle(
-                                          color: cs.outline,
-                                          fontSize: 15,
+                                child: GlossyPill(
+                                  color: cs.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(50),
+                                  borderSide: BorderSide(
+                                    color: cs.outlineVariant.withValues(alpha: 0.45),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
+                                  depth: 4,
+                                  child: SizedBox(
+                                    height: 44,
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Symbols.search,
+                                          color: cs.onSurfaceVariant,
+                                          size: 20,
+                                          weight: 400,
                                         ),
-                                      ),
-                                    ],
+                                        const SizedBox(width: 10),
+                                        Text(
+                                          widget.forwardMode
+                                              ? 'Пересылка...'
+                                              : 'Поиск',
+                                          style: TextStyle(
+                                            color: cs.onSurfaceVariant,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
                             ),
                           ),
                         ],
@@ -2756,12 +2759,12 @@ class _ChatListScreenState extends State<ChatListScreen>
           return RepaintBoundary(
             child: StorySelfTile(
               preview: myIndex >= 0 ? previews[myIndex] : null,
-              selfInfo: selfInfo == null
-                  ? null
-                  : StoryOwnerInfo(
-                      name: 'Ваша история',
-                      avatarUrl: selfInfo.avatarUrl,
-                    ),
+                selfInfo: selfInfo == null
+                    ? null
+                    : StoryOwnerInfo(
+                        name: 'История',
+                        avatarUrl: selfInfo.avatarUrl,
+                      ),
               onOpen: (center) => _openStories(myIndex < 0 ? 0 : myIndex, center),
               onAdd: _composeStory,
             ),
@@ -3226,9 +3229,10 @@ class _ChatListScreenState extends State<ChatListScreen>
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: SizedBox(
-                    height: 48,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Padding(
@@ -3386,7 +3390,7 @@ class _ChatListScreenState extends State<ChatListScreen>
         openMiniApp(context, botId: botId, chatId: chatId, title: name),
       ),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
         decoration: BoxDecoration(
           color: cs.primary,
           borderRadius: BorderRadius.circular(12),
@@ -3395,7 +3399,7 @@ class _ChatListScreenState extends State<ChatListScreen>
           AppLocalizations.of(context)!.miniAppOpen,
           style: TextStyle(
             color: cs.onPrimary,
-            fontSize: 13,
+            fontSize: 12.5,
             fontWeight: FontWeight.w600,
           ),
         ),
