@@ -7,16 +7,16 @@ abstract final class LibeNetPalette {
   static const midnight = Color(0xFF12191E);
   static const surface = Color(0xFF171F24);
   static const surfaceRaised = Color(0xFF202A30);
-  static const cyan = Color(0xFF54C6B9);
-  static const cyanGlow = Color(0xFF89D9D0);
-  static const ice = Color(0xFFE7EDEF);
-  static const silver = Color(0xFF9BA8AF);
-  static const divider = Color(0xFF303D44);
+  static const cyan = Color(0xFF2ED8C3);
+  static const cyanGlow = Color(0xFF7CE8DB);
+  static const ice = Color(0xFFECF2F4);
+  static const silver = Color(0xFFB2BFC6);
+  static const divider = Color(0xFF2B373E);
 
   static ColorScheme darkScheme(ColorScheme base, {bool amoled = false, Color? accent}) {
     return base.copyWith(
       primary: accent ?? base.primary, onPrimary: ink,
-      primaryContainer: const Color(0xFF1C4947),
+      primaryContainer: const Color(0xFF124644),
       onPrimaryContainer: ice,
       secondary: silver, onSecondary: ink,
       secondaryContainer: const Color(0xFF27373D),

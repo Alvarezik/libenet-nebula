@@ -295,8 +295,8 @@ class AppDatabase {
 
   static Future<void> _configureOpen(Database db) async {
     await db.execute('PRAGMA foreign_keys = ON');
-    await db.execute('PRAGMA secure_delete = ON');
-    await db.execute('PRAGMA temp_store = MEMORY');
+    await db.rawQuery('PRAGMA secure_delete = ON');
+    await db.rawQuery('PRAGMA temp_store = MEMORY');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_deleted_sender ON messages(account_id, deleted, sender_id, deleted_at DESC)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_deleted_chat ON messages(account_id, deleted, chat_id, deleted_at DESC)');
   }

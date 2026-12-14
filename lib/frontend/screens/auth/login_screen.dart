@@ -238,167 +238,150 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void _showTOS(BuildContext context) {
+  Future<bool> _showTOS(BuildContext context) async {
     final cs = Theme.of(context).colorScheme;
     final termsLocale = Localizations.localeOf(context);
-    showModalBottomSheet(
+    final accepted = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: cs.surfaceContainerHigh,
       isScrollControlled: true,
       shape: kSheetShape,
-      builder: (context) {
+      builder: (sheetContext) {
         double progress = _isTOSRead ? 1.0 : 0.0;
+        bool checkedInitialExtent = false;
         return StatefulBuilder(
-          builder: (context, setModalState) {
-            final cs = Theme.of(context).colorScheme;
+          builder: (sheetContext, setModalState) {
+            final cs = Theme.of(sheetContext).colorScheme;
+            final l10n = AppLocalizations.of(sheetContext)!;
             return DraggableScrollableSheet(
-              initialChildSize: 0.7,
+              initialChildSize: 0.72,
               minChildSize: 0.5,
-              maxChildSize: 1.0,
+              maxChildSize: 0.96,
               snap: true,
-              snapSizes: const [0.7, 1.0],
+              snapSizes: const [0.72, 0.96],
               expand: false,
-              builder: (context, scrollController) => Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              builder: (sheetContext, scrollController) {
+                if (!checkedInitialExtent) {
+                  checkedInitialExtent = true;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!scrollController.hasClients) return;
+                    if (scrollController.position.maxScrollExtent <= 4 &&
+                        progress < 1.0) {
+                      _markTOSRead();
+                      if (sheetContext.mounted) {
+                        setModalState(() => progress = 1.0);
+                      }
+                    }
+                  });
+                }
+                return SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            AppLocalizations.of(context)!.loginTermsOfUse,
-                            style: TextStyle(
-                              color: cs.onSurface,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w500,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l10n.loginTermsOfUse,
+                                style: TextStyle(
+                                  color: cs.onSurface,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                            IconButton(
+                              onPressed: () =>
+                                  Navigator.pop(sheetContext, false),
+                              icon: Icon(
+                                Symbols.close,
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
-                        IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: Icon(Symbols.close, color: cs.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Expanded(
-                      child: NotificationListener<ScrollUpdateNotification>(
-                        onNotification:
-                            (ScrollUpdateNotification notification) {
-                              if (_isTOSRead) return false;
+                        const SizedBox(height: 12),
+                        Expanded(
+                          child: NotificationListener<ScrollNotification>(
+                            onNotification: (notification) {
+                              if (progress >= 1.0) return false;
                               final metrics = notification.metrics;
-                              if (metrics.maxScrollExtent > 0) {
-                                double newProgress =
-                                    metrics.pixels / metrics.maxScrollExtent;
-                                newProgress = newProgress.clamp(0.0, 1.0);
-                                if (newProgress >= 0.99 && !_isTOSRead) {
-                                  _markTOSRead();
-                                  setModalState(() {
-                                    progress = 1.0;
-                                  });
-                                } else {
-                                  setModalState(() {
-                                    progress = newProgress;
-                                  });
-                                }
+                              if (metrics.maxScrollExtent <= 4) {
+                                _markTOSRead();
+                                setModalState(() => progress = 1.0);
+                                return false;
+                              }
+                              final next = (metrics.pixels /
+                                      metrics.maxScrollExtent)
+                                  .clamp(0.0, 1.0);
+                              if (next >= 0.92) {
+                                _markTOSRead();
+                                setModalState(() => progress = 1.0);
+                              } else if ((next - progress).abs() >= 0.02) {
+                                setModalState(() => progress = next);
                               }
                               return false;
                             },
-                        child: ListView(
-                          controller: scrollController,
-                          children: [
-                            Text(
-                              termsOfServiceBody(termsLocale),
-                              style: TextStyle(
-                                color: cs.onSurfaceVariant,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
-                                height: 1.5,
-                              ),
-                            ),
-                            const SizedBox(height: 32),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Stack(
-                      alignment: Alignment.centerRight,
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          height: 48,
-                          alignment: Alignment.centerLeft,
-                          padding: EdgeInsets.only(
-                            right: progress == 1.0 ? 56.0 : 0.0,
-                          ),
-                          child: Container(
-                            height: 4,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: cs.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                            alignment: Alignment.centerLeft,
-                            child: FractionallySizedBox(
-                              widthFactor: progress < 1.0 ? progress : 1.0,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: cs.primary,
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        AnimatedOpacity(
-                          duration: const Duration(milliseconds: 300),
-                          opacity: progress == 1.0 ? 1.0 : 0.0,
-                          curve: Curves.easeIn,
-                          child: IgnorePointer(
-                            ignoring: progress < 1.0,
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              transform: Matrix4.translationValues(
-                                progress == 1.0 ? 0 : 20,
-                                0,
-                                0,
-                              ),
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: cs.primaryContainer,
-                                shape: BoxShape.circle,
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: () => Navigator.pop(context),
-                                  child: Icon(
-                                    Symbols.check,
-                                    color: cs.onPrimaryContainer,
-                                    size: 24,
+                            child: ListView(
+                              controller: scrollController,
+                              children: [
+                                Text(
+                                  termsOfServiceBody(termsLocale),
+                                  style: TextStyle(
+                                    color: cs.onSurfaceVariant,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w400,
+                                    height: 1.5,
                                   ),
                                 ),
-                              ),
+                                const SizedBox(height: 24),
+                              ],
                             ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(2),
+                          child: LinearProgressIndicator(
+                            value: progress,
+                            minHeight: 3,
+                            backgroundColor: cs.surfaceContainerHighest,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              cs.primary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 48,
+                          child: FilledButton(
+                            onPressed: () async {
+                              await _markTOSRead();
+                              if (sheetContext.mounted) {
+                                Navigator.pop(sheetContext, true);
+                              }
+                            },
+                            child: Text(l10n.loginDone),
                           ),
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             );
           },
         );
       },
     );
+    return accepted == true || _isTOSRead;
   }
 
   void _showPhoneError(String message) {
@@ -533,10 +516,10 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void _validateAndSubmit() {
+  Future<void> _validateAndSubmit() async {
     if (!_isTOSRead) {
-      _showTOS(context);
-      return;
+      final ok = await _showTOS(context);
+      if (!ok || !mounted) return;
     }
     _showPhoneConfirmationDialog(_phoneController.text);
   }
@@ -726,16 +709,8 @@ class _LoginScreenState extends State<LoginScreen> {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: LibeNetPalette.voidBlack,
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0.65, -0.55),
-            radius: 1.5,
-            colors: [Color(0xFF103E45), LibeNetPalette.voidBlack],
-          ),
-        ),
-        child: GestureDetector(
+      backgroundColor: cs.surface,
+      body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onVerticalDragEnd: (details) {
           if (details.primaryVelocity != null &&
@@ -757,7 +732,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const SizedBox(height: 44),
+                          const SizedBox(height: 16),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -797,7 +772,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 16),
                           Center(
                             child: Column(
                               children: [
@@ -805,31 +780,36 @@ class _LoginScreenState extends State<LoginScreen> {
                                   behavior: HitTestBehavior.opaque,
                                   onTap: _onLogoTap,
                                   child: Container(
-                                    width: 208,
-                                    height: 208,
+                                    width: 88,
+                                    height: 88,
                                     decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(28),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: LibeNetPalette.cyan.withValues(alpha: 0.18),
-                                          blurRadius: 54,
-                                          spreadRadius: -18,
-                                        ),
-                                      ],
+                                      color: Theme.of(context).brightness ==
+                                              Brightness.dark
+                                          ? LibeNetPalette.midnight
+                                          : cs.surfaceContainerHigh,
+                                      borderRadius: BorderRadius.circular(24),
+                                      border: Border.all(
+                                        color: cs.outlineVariant,
+                                        width: 1,
+                                      ),
                                     ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(28),
-                                      child: Image.asset('assets/libenet.png', fit: BoxFit.cover),
+                                    padding: const EdgeInsets.all(10),
+                                    child: Image.asset(
+                                      'assets/libenet.png',
+                                      fit: BoxFit.contain,
+                                      filterQuality: FilterQuality.high,
                                     ),
                                   ),
                                 ),
                                 const SizedBox(height: 16),
                                 Text(
                                   l10n.loginTitle,
+                                  textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: cs.onSurface,
-                                    fontSize: 32,
-                                    fontWeight: FontWeight.w500,
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.3,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -838,7 +818,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: cs.onSurfaceVariant,
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w400,
                                     height: 1.4,
                                   ),
@@ -846,10 +826,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 48),
+                          const SizedBox(height: 32),
                           InkWell(
                             onTap: _showCountryPicker,
-                            borderRadius: BorderRadius.circular(50),
+                            borderRadius: BorderRadius.circular(14),
                             child: _buildInputField(
                               label: l10n.loginCountry,
                               content: Row(
@@ -860,7 +840,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       style: TextStyle(
                                         color: cs.onSurface,
                                         fontSize: 15,
-                                        fontWeight: FontWeight.w400,
+                                        fontWeight: FontWeight.w500,
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -875,7 +855,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 40),
+                          const SizedBox(height: 20),
                           _buildInputField(
                             label: l10n.loginPhoneNumber,
                             content: Row(
@@ -1053,7 +1033,6 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
-      ), // LibeNet Nebula brand gradient
     );
   }
 
@@ -1062,36 +1041,27 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: double.infinity,
-              height: 54,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                border: Border.all(color: cs.primary, width: 1.5),
-                borderRadius: BorderRadius.circular(50),
-              ),
-              child: content,
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: cs.onSurfaceVariant,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
             ),
-            Positioned(
-              top: -10,
-              left: 20,
-              child: Container(
-                color: cs.surface,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: cs.primary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
+        ),
+        Container(
+          width: double.infinity,
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerHigh,
+            border: Border.all(color: cs.outlineVariant, width: 1),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: content,
         ),
       ],
     );

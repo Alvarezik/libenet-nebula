@@ -146,7 +146,7 @@ class _Password2FAScreenState extends State<Password2FAScreen>
               Text(
                 'Введите пароль для завершения входа',
                 style: TextStyle(
-                  color: cs.outline,
+                  color: cs.onSurfaceVariant,
                   fontSize: 15,
                   fontWeight: FontWeight.w400,
                   height: 1.4,
