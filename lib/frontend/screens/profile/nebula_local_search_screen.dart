@@ -91,11 +91,13 @@ class _NebulaLocalSearchState extends State<NebulaLocalSearchScreen> {
         editsOnly: _edits,
         searchPreviousEdits: _previous,
         from: _range?.start,
-        until: _range == null ? null : _range!.end.add(const Duration(days: 1))
+        until: _range?.end.add(const Duration(days: 1))
             .subtract(const Duration(milliseconds: 1)),
       );
       if (!mounted || token != _generation ||
-          active != AccountDataScope.activeId) return;
+          active != AccountDataScope.activeId) {
+        return;
+      }
       setState(() { _results = items; _searching = false; });
     } catch (_) {
       if (!mounted || token != _generation) return;
@@ -107,8 +109,10 @@ class _NebulaLocalSearchState extends State<NebulaLocalSearchScreen> {
     if (value is! String || value.isEmpty) return const [];
     try {
       final decoded = jsonDecode(value);
-      if (decoded is List) return decoded.whereType<Map>()
+      if (decoded is List) {
+        return decoded.whereType<Map>()
           .map((m) => Map<String, dynamic>.from(m)).toList();
+      }
     } catch (_) {}
     return const [];
   }

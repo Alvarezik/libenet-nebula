@@ -395,7 +395,9 @@ class _SpoofScreenState extends State<SpoofScreen> {
     try {
       await api.disconnect();
       await api.connect();
-      if (mounted && Navigator.of(context).canPop()) {
+      if (!mounted) return;
+      showCustomNotification(context, 'Настройки подмены применены');
+      if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
       }
     } catch (e) {

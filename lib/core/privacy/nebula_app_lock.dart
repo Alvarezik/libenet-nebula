@@ -1,6 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -20,6 +20,7 @@ abstract final class NebulaAppLock {
   static final ValueNotifier<bool> locked = ValueNotifier(false);
   static int _failedAttempts = 0;
   static DateTime? _retryAfter;
+  static Timer? _lockTimer;
 
   static bool get coolingDown =>
       _retryAfter != null && DateTime.now().isBefore(_retryAfter!);
@@ -41,7 +42,20 @@ abstract final class NebulaAppLock {
   }
 
   static void lock() {
+    _lockTimer?.cancel();
+    _lockTimer = null;
     if (configured.value) locked.value = true;
+  }
+
+  static void scheduleLock({Duration grace = const Duration(seconds: 5)}) {
+    if (!configured.value || locked.value) return;
+    _lockTimer?.cancel();
+    _lockTimer = Timer(grace, lock);
+  }
+
+  static void cancelScheduledLock() {
+    _lockTimer?.cancel();
+    _lockTimer = null;
   }
 
   static bool _validPin(String pin) =>

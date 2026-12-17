@@ -90,7 +90,8 @@ class FileUploader {
           return;
         }
 
-        if (LibeNetSettings.typingIndicators.value) unawaited(() async {
+        if (LibeNetSettings.typingIndicators.value) {
+          unawaited(() async {
           try {
             await api.sendRequest(Opcode.msgTyping, {
               'chatId': chatId,
@@ -98,6 +99,7 @@ class FileUploader {
             });
           } catch (_) {}
         }());
+        }
 
         var status = 0;
         String? error;

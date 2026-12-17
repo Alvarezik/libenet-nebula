@@ -1287,53 +1287,63 @@ class _CallScreenState extends State<CallScreen> with TickerProviderStateMixin {
     final video = _session?.localVideo == true;
     final screen = _session?.localScreen == true;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _CallButton(
-            icon: _isSpeaker ? Symbols.volume_up : Symbols.volume_down,
-            label: l10n.callSpeaker,
-            background: _isSpeaker ? cs.primary : cs.surfaceContainerHighest,
-            foreground: _isSpeaker ? cs.onPrimary : cs.onSurface,
-            onTap: _toggleSpeaker,
+          Expanded(
+            child: _CallButton(
+              icon: _isSpeaker ? Symbols.volume_up : Symbols.volume_down,
+              label: l10n.callSpeaker,
+              background: _isSpeaker ? cs.primary : cs.surfaceContainerHighest,
+              foreground: _isSpeaker ? cs.onPrimary : cs.onSurface,
+              onTap: _toggleSpeaker,
+            ),
           ),
-          _CallButton(
-            icon: Symbols.videocam,
-            slashedIcon: Symbols.videocam_off,
-            slashed: !video,
-            label: l10n.callVideoLabel,
-            background: video ? cs.primary : cs.surfaceContainerHighest,
-            foreground: video ? cs.onPrimary : cs.onSurface,
-            busy: _videoBusy,
-            onTap: _toggleVideo,
+          Expanded(
+            child: _CallButton(
+              icon: Symbols.videocam,
+              slashedIcon: Symbols.videocam_off,
+              slashed: !video,
+              label: l10n.callVideoLabel,
+              background: video ? cs.primary : cs.surfaceContainerHighest,
+              foreground: video ? cs.onPrimary : cs.onSurface,
+              busy: _videoBusy,
+              onTap: _toggleVideo,
+            ),
           ),
-          _CallButton(
-            icon: Symbols.screen_share,
-            label: l10n.callScreenLabel,
-            background: screen ? cs.primary : cs.surfaceContainerHighest,
-            foreground: screen ? cs.onPrimary : cs.onSurface,
-            busy: _videoBusy,
-            onTap: _toggleScreen,
+          Expanded(
+            child: _CallButton(
+              icon: Symbols.screen_share,
+              label: l10n.callScreenLabel,
+              background: screen ? cs.primary : cs.surfaceContainerHighest,
+              foreground: screen ? cs.onPrimary : cs.onSurface,
+              busy: _videoBusy,
+              onTap: _toggleScreen,
+            ),
           ),
-          _CallButton(
-            icon: Symbols.mic,
-            slashedIcon: Symbols.mic_off,
-            slashed: _isMuted,
-            label: _isMuted
-                ? (CallNoMute.enabled ? l10n.callMicStillLive : l10n.callUnmute)
-                : l10n.callMute,
-            background: _isMuted ? cs.primary : cs.surfaceContainerHighest,
-            foreground: _isMuted ? cs.onPrimary : cs.onSurface,
-            onTap: _toggleMute,
-            onLongPress: _showMicrophones,
+          Expanded(
+            child: _CallButton(
+              icon: Symbols.mic,
+              slashedIcon: Symbols.mic_off,
+              slashed: _isMuted,
+              label: _isMuted
+                  ? (CallNoMute.enabled ? l10n.callMicStillLive : l10n.callUnmute)
+                  : l10n.callMute,
+              background: _isMuted ? cs.primary : cs.surfaceContainerHighest,
+              foreground: _isMuted ? cs.onPrimary : cs.onSurface,
+              onTap: _toggleMute,
+              onLongPress: _showMicrophones,
+            ),
           ),
-          _CallButton(
-            icon: Symbols.call_end,
-            label: l10n.callEndButton,
-            background: kDangerRed,
-            foreground: Colors.white,
-            onTap: _hangup,
+          Expanded(
+            child: _CallButton(
+              icon: Symbols.call_end,
+              label: l10n.callEndButton,
+              background: kDangerRed,
+              foreground: Colors.white,
+              onTap: _hangup,
+            ),
           ),
         ],
       ),
@@ -1429,28 +1439,36 @@ class _CallButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          width: 62,
-          height: 62,
+          width: 54,
+          height: 54,
           child: GlossyPill(
             color: background,
-            borderRadius: BorderRadius.circular(31),
+            borderRadius: BorderRadius.circular(27),
             onTap: busy ? null : onTap,
             onLongPress: busy ? null : onLongPress,
             depth: 9,
             child: Center(
               child: busy
-                  ? SmallSpinner(size: 22, color: foreground)
+                  ? SmallSpinner(size: 20, color: foreground)
                   : _buildIcon(),
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          style: TextStyle(
-            color: cs.onSurfaceVariant,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+        const SizedBox(height: 6),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: cs.onSurfaceVariant,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
         ),
       ],

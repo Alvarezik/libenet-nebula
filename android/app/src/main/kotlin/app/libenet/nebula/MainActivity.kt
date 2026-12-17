@@ -19,6 +19,11 @@ import android.view.WindowManager
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
@@ -92,22 +97,47 @@ class MainActivity : FlutterActivity() {
 
     private fun applyIcon(name: String) {
         val pm = packageManager
+        val targetClass = iconComponents[name] ?: return
+        pm.setComponentEnabledSetting(
+            ComponentName(packageName, targetClass),
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            PackageManager.DONT_KILL_APP,
+        )
         for ((alias, className) in iconComponents) {
-            val component = ComponentName(packageName, className)
-            val state = if (alias == name) {
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            } else {
-                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            }
+            if (alias == name) continue
             pm.setComponentEnabledSetting(
-                component,
-                state,
+                ComponentName(packageName, className),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 PackageManager.DONT_KILL_APP,
             )
         }
         Handler(Looper.getMainLooper()).postDelayed({
             finishAndRemoveTask()
         }, 250L)
+    }
+
+    private fun pinCustomIcon(imagePath: String, label: String): Boolean {
+        if (!ShortcutManagerCompat.isRequestPinShortcutSupported(this)) {
+            return false
+        }
+        val raw = BitmapFactory.decodeFile(imagePath) ?: return false
+        val size = minOf(raw.width, raw.height)
+        val x = (raw.width - size) / 2
+        val y = (raw.height - size) / 2
+        val square = Bitmap.createBitmap(raw, x, y, size, size)
+        val scaled = Bitmap.createScaledBitmap(square, 192, 192, true)
+        if (square != raw) square.recycle()
+        raw.recycle()
+        val intent = Intent(this, MainActivity::class.java).apply {
+            action = Intent.ACTION_MAIN
+            addCategory(Intent.CATEGORY_LAUNCHER)
+        }
+        val shortcut = ShortcutInfoCompat.Builder(this, "libenet_custom_${System.currentTimeMillis()}")
+            .setShortLabel(label.ifBlank { "LibeNet Nebula" })
+            .setIcon(IconCompat.createWithAdaptiveBitmap(scaled))
+            .setIntent(intent)
+            .build()
+        return ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -233,6 +263,20 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     } catch (e: Exception) {
                         result.error("APPLY_FAILED", e.message, null)
+                    }
+                }
+                "pinCustomIcon" -> {
+                    val path = call.argument<String>("path")
+                    val label = call.argument<String>("label") ?: "LibeNet Nebula"
+                    if (path.isNullOrBlank()) {
+                        result.error("INVALID_PATH", "Image path is empty", null)
+                        return@setMethodCallHandler
+                    }
+                    try {
+                        val ok = pinCustomIcon(path, label)
+                        result.success(ok)
+                    } catch (e: Exception) {
+                        result.error("PIN_FAILED", e.message, null)
                     }
                 }
                 else -> result.notImplemented()

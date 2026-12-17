@@ -208,29 +208,32 @@ class _SettingsTabState extends State<SettingsTab> with SpectrumSurface {
   Future<void> _checkForUpdates() async {
     if (_isCheckingForUpdates) return;
     setState(() => _isCheckingForUpdates = true);
-
-    final result = await UpdateChecker.checkNow();
-    if (!mounted) return;
-    setState(() => _isCheckingForUpdates = false);
-
-    switch (result.status) {
-      case UpdateCheckStatus.updateAvailable:
-        await showUpdateDialog(context, result.update!);
-        return;
-      case UpdateCheckStatus.upToDate:
-        showCustomNotification(
-          context,
-          AppLocalizations.of(context)!.updateUpToDate,
-        );
-        return;
-      case UpdateCheckStatus.failed:
-        showCustomNotification(
-          context,
-          UpdateChecker.configured
-              ? AppLocalizations.of(context)!.updateCheckFailed
-              : 'LibeNet Nebula: сервер обновлений ещё не настроен',
-        );
-        return;
+    try {
+      final result = await UpdateChecker.checkNow();
+      if (!mounted) return;
+      switch (result.status) {
+        case UpdateCheckStatus.updateAvailable:
+          await showUpdateDialog(context, result.update!);
+          return;
+        case UpdateCheckStatus.upToDate:
+          showCustomNotification(
+            context,
+            AppLocalizations.of(context)!.updateUpToDate,
+          );
+          return;
+        case UpdateCheckStatus.failed:
+          showCustomNotification(
+            context,
+            UpdateChecker.configured
+                ? AppLocalizations.of(context)!.updateCheckFailed
+                : 'LibeNet Nebula: сервер обновлений ещё не настроен',
+          );
+          return;
+      }
+    } finally {
+      if (mounted && _isCheckingForUpdates) {
+        setState(() => _isCheckingForUpdates = false);
+      }
     }
   }
 
@@ -659,40 +662,62 @@ class _SettingsTabState extends State<SettingsTab> with SpectrumSurface {
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: _onVersionLabelTap,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 320),
-                          curve: Curves.easeOutCubic,
+                        child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 28, vertical: 18),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(
-                              color: cs.primary.withValues(alpha: .25)),
-                            gradient: LinearGradient(colors: [
-                              cs.surfaceContainer,
-                              cs.surfaceContainerHigh,
-                            ]),
+                            horizontal: 24,
+                            vertical: 14,
                           ),
-                          child: Column(mainAxisSize: MainAxisSize.min, children: [
-                            Row(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(Symbols.orbit, size: 19, color: cs.primary),
-                              const SizedBox(width: 9),
-                              Text('Powered by LibeNet',
-                                style: TextStyle(color: cs.primary,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.2, fontSize: 14)),
-                            ]),
-                            const SizedBox(height: 7),
-                            Text(_appVersionLabel ?? 'LibeNet Nebula',
-                              style: TextStyle(color: cs.onSurfaceVariant,
-                                fontSize: 11)),
-                          ]),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18),
+                            color: cs.surfaceContainerLow,
+                            border: Border.all(
+                              color: cs.outlineVariant.withValues(alpha: 0.45),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Image.asset(
+                                'assets/libenet.png',
+                                width: 22,
+                                height: 22,
+                                color: cs.primary,
+                              ),
+                              const SizedBox(width: 12),
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'LibeNet Nebula',
+                                    style: TextStyle(
+                                      color: cs.onSurface,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    _appVersionLabel ?? 'v1.0',
+                                    style: TextStyle(
+                                      color: cs.onSurfaceVariant,
+                                      fontSize: 11.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-                const SliverToBoxAdapter(child: SizedBox(height: 120)),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 140 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                ),
               ],
             ),
           ),

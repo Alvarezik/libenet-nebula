@@ -64,7 +64,7 @@ class NebulaTrustCenterScreen extends StatelessWidget {
           ),
           ValueListenableBuilder<bool>(
             valueListenable: NebulaPrivacy.notificationText,
-            builder: (_, visible, __) => _StatusTile(
+            builder: (_, visible, _) => _StatusTile(
               icon: Icons.notifications_none,
               title: 'Текст уведомлений',
               detail: visible ? 'Может отображаться на экране' : 'Скрыт по настройке',
@@ -73,7 +73,7 @@ class NebulaTrustCenterScreen extends StatelessWidget {
           ),
           ValueListenableBuilder<bool>(
             valueListenable: NebulaPrivacy.switcherShield,
-            builder: (_, masked, __) => _StatusTile(
+            builder: (_, masked, _) => _StatusTile(
               icon: Icons.visibility_off_outlined,
               title: 'Маска при сворачивании',
               detail: masked ? 'Включена' : 'Выключена',
@@ -92,7 +92,7 @@ class NebulaTrustCenterScreen extends StatelessWidget {
           ),
           ValueListenableBuilder<bool>(
             valueListenable: NebulaPrivacy.relayOnlyCalls,
-            builder: (_, relayOnly, __) => _StatusTile(
+            builder: (_, relayOnly, _) => _StatusTile(
               icon: Icons.call_outlined,
               title: 'Режим WebRTC',
               detail: relayOnly

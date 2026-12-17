@@ -77,8 +77,10 @@ class NebulaDiagnostics extends ChangeNotifier {
     if (_captureEnabled == enabled) return;
     _captureEnabled = enabled;
     notifyListeners();
-    if (enabled) record(NebulaLogSource.application, NebulaSeverity.info,
+    if (enabled) {
+      record(NebulaLogSource.application, NebulaSeverity.info,
         'Локальная диагностика включена. Содержимое пакетов не записывается.');
+    }
   }
 
   void record(NebulaLogSource source, NebulaSeverity severity, String message) {

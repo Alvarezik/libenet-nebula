@@ -164,7 +164,7 @@ class DownloadHistory {
   static Future<void>? _loading;
   static Future<void> _mutations = Future.value();
   static const FlutterSecureStorage _secure = FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    aOptions: AndroidOptions(),
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.first_unlock_this_device,
       synchronizable: false,
@@ -251,7 +251,9 @@ class DownloadHistory {
         if (!await file.exists()) return;
         final accountId = AccountDataScope.activeId;
         if (accountId == null ||
-            !await MediaCache.belongsToAccount(accountId, file)) return;
+            !await MediaCache.belongsToAccount(accountId, file)) {
+          return;
+        }
         if (revision != AccountDataScope.revision) return;
         final actualSize = await file.length();
         final entry = DownloadRecord(

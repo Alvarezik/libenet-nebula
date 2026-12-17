@@ -42,14 +42,14 @@ class GlossyDecor {
         stops: const [0.0, 0.5, 1.0],
       ),
       rim: Border.all(
-        color: Colors.white.withValues(alpha: dark ? 0.08 : 0.6),
-        width: 0.8,
+        color: Colors.white.withValues(alpha: dark ? 0.06 : 0.45),
+        width: 0.6,
       ),
       topSheen: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.center,
         colors: [
-          Colors.white.withValues(alpha: dark ? 0.11 : 0.45),
+          Colors.white.withValues(alpha: dark ? 0.05 : 0.35),
           Colors.white.withValues(alpha: 0.0),
         ],
       ),
@@ -57,7 +57,7 @@ class GlossyDecor {
         begin: Alignment.bottomCenter,
         end: Alignment.center,
         colors: [
-          Colors.black.withValues(alpha: dark ? 0.2 : 0.07),
+          Colors.black.withValues(alpha: dark ? 0.10 : 0.05),
           Colors.black.withValues(alpha: 0.0),
         ],
       ),

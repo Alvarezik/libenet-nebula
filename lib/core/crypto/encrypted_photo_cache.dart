@@ -280,7 +280,9 @@ class EncryptedPhotoCache {
   ) async {
     final url = await urlLoader();
     if (url == null || url.isEmpty ||
-        AccountDataScope.activeId != accountId) return null;
+        AccountDataScope.activeId != accountId) {
+      return null;
+    }
     MediaDownloadProgress.set(cacheName, 0);
     try {
       return await MediaCache.getOrDownloadForAccount(

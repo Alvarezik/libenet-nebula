@@ -125,7 +125,7 @@ final RouteObserver<PageRoute<dynamic>> appRouteObserver =
 const bool libenetFirebasePushEnabled = bool.fromEnvironment('LIBENET_ENABLE_FCM', defaultValue: false);
 
 const ProgressIndicatorThemeData _expressiveProgressTheme =
-    ProgressIndicatorThemeData(year2023: false);
+    ProgressIndicatorThemeData();
 
 const PageTransitionsTheme _appPageTransitions = PageTransitionsTheme(
   builders: <TargetPlatform, PageTransitionsBuilder>{
@@ -626,15 +626,19 @@ class LibeNetAppState extends State<LibeNetApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     NebulaDiagnostics.instance.record(NebulaLogSource.background,
         NebulaSeverity.info, 'Lifecycle: ${state.name}');
-    final shouldMask = state != AppLifecycleState.resumed;
+    final isBackgrounded =
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached;
+    final shouldMask = NebulaPrivacy.switcherShield.value && isBackgrounded;
     if (_maskedInSwitcher != shouldMask) {
       _maskedInSwitcher = shouldMask;
       if (mounted) setState(() {});
     }
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden ||
-        state == AppLifecycleState.detached) {
-      NebulaAppLock.lock();
+    if (isBackgrounded) {
+      NebulaAppLock.scheduleLock();
+    } else if (state == AppLifecycleState.resumed) {
+      NebulaAppLock.cancelScheduledLock();
     }
     CallController.instance.appResumed = state == AppLifecycleState.resumed;
     if (state == AppLifecycleState.inactive && CallController.instance.isBusy) {

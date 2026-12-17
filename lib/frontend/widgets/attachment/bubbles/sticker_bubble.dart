@@ -55,9 +55,9 @@ class StickerBubble extends StatelessWidget {
 
   Widget _buildStickerMeta() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.35),
+        color: Colors.black.withValues(alpha: 0.62),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -69,6 +69,7 @@ class StickerBubble extends StatelessWidget {
               color: Colors.white,
               fontSize: 11,
               fontWeight: FontWeight.w500,
+              fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
           if (ctx.isMe) ...[

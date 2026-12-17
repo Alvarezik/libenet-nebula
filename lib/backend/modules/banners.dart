@@ -223,6 +223,7 @@ class BannersModule {
   }
 
   bool _canShow(InformerBanner banner, int now) {
+    if (banner.isUpdate) return false;
     final state = stateOf(banner.id);
     if (state.showCounter > 0 && state.showCounter >= banner.repeat) {
       return false;

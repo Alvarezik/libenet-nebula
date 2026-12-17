@@ -38,7 +38,7 @@ abstract final class NebulaCipherDatabase {
     final name = _secureKeyName(plaintextPath);
     final secured = await TokenStorage.readSecure(name);
     final isFreshInstall = secured?.startsWith('new:') ?? false;
-    var key = secured == null ? null : secured.substring(secured.indexOf(':') + 1);
+    var key = secured?.substring(secured.indexOf(':') + 1);
     if (await encrypted.exists()) {
       if (key == null) {
         throw StateError('Database key unavailable; existing data must not be reset');

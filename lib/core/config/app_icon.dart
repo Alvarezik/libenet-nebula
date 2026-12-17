@@ -68,6 +68,18 @@ class AppIconConfig {
     current.value = icon;
   }
 
+  static Future<bool> pinCustomShortcut({
+    required String imagePath,
+    String label = 'LibeNet Nebula',
+  }) async {
+    if (!Platform.isAndroid) return false;
+    final ok = await _channel.invokeMethod<bool>('pinCustomIcon', {
+      'path': imagePath,
+      'label': label,
+    });
+    return ok ?? false;
+  }
+
   static Future<AppIcon?> _appliedIcon() async {
     if (!Platform.isIOS) return null;
     try {

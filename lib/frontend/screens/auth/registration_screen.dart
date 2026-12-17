@@ -75,8 +75,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         context,
         PageRouteBuilder(
           transitionDuration: const Duration(milliseconds: 240),
-          pageBuilder: (_, __, ___) => LoginSuccessScreen(avatar: avatar),
-          transitionsBuilder: (_, animation, __, child) =>
+          pageBuilder: (_, _, _) => LoginSuccessScreen(avatar: avatar),
+          transitionsBuilder: (_, animation, _, child) =>
               FadeTransition(opacity: animation, child: child),
         ),
         (route) => false,
@@ -270,7 +270,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: category.avatars.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final avatar = category.avatars[index];
               final selected = _selectedPhotoId == avatar.id;
@@ -297,9 +297,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       child: CachedNetworkImage(
                         imageUrl: avatar.url,
                         fit: BoxFit.cover,
-                        placeholder: (_, __) =>
+                        placeholder: (_, _) =>
                             Container(color: cs.surfaceContainerHigh),
-                        errorWidget: (_, __, ___) =>
+                        errorWidget: (_, _, _) =>
                             Container(color: cs.surfaceContainerHigh),
                       ),
                     ),

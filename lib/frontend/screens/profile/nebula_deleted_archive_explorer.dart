@@ -90,13 +90,15 @@ class _NebulaDeletedArchiveExplorerState
 
   Future<void> _refresh() async {
     final token = ++_request;
-    if (mounted) setState(() {
+    if (mounted) {
+      setState(() {
       _loading = true;
       _error = null;
       _rows = const [];
       _hasMore = true;
       _loadingNext = false;
     });
+    }
     try {
       if (!await _isCurrentAccount()) throw StateError('Account changed');
       await NebulaDeletedArchive.prune(widget.accountId);
@@ -341,7 +343,7 @@ class _NebulaDeletedArchiveExplorerState
     if (list.isEmpty) return const Center(child: Text('Нет записей по этим фильтрам.'));
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 26),
-      itemCount: list.length, separatorBuilder: (_, __) => const SizedBox(height: 8),
+      itemCount: list.length, separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (ctx, i) {
         final row = list[i];
         final id = row[isSender ? 'sender_id' : 'chat_id'] as int;

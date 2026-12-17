@@ -106,7 +106,9 @@ class MessageDecryptionCache {
       final result = await crypto.decrypt(accountId, chatId, cipherText);
       if (generation != _generation ||
           revision != AccountDataScope.revision ||
-          AccountDataScope.activeId != accountId) return;
+          AccountDataScope.activeId != accountId) {
+        return;
+      }
       if (result.isOk) {
         _entryFor(key).value = MessageDecryption.decrypted(result.text!);
         return;

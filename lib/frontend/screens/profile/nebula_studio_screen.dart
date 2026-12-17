@@ -57,10 +57,10 @@ class NebulaStudioScreen extends StatelessWidget {
     if (!context.mounted) return;
     final reduce = MediaQuery.of(context).disableAnimations;
     await Navigator.of(context).push(PageRouteBuilder<void>(
-      pageBuilder: (_, __, ___) => screen!,
+      pageBuilder: (_, _, _) => screen!,
       transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 190),
       reverseTransitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 160),
-      transitionsBuilder: (_, animation, __, child) => FadeTransition(
+      transitionsBuilder: (_, animation, _, child) => FadeTransition(
         opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
         child: child,
       ),

@@ -6,6 +6,7 @@ import '../../../core/protocol/opcode_map.dart';
 import '../../../core/protocol/packet.dart';
 import '../../../core/storage/app_database.dart';
 import '../../../core/storage/token_storage.dart';
+import '../../../backend/api.dart' show SessionState;
 import '../../../backend/modules/contacts.dart';
 import '../../../backend/modules/messages.dart' show ContactCache;
 import '../../../main.dart';
@@ -93,7 +94,7 @@ class _ContactsTabState extends State<ContactsTab> with SpectrumSurface {
     );
   }
 
-  Future<void> _loadContacts() async {
+  Future<void> _loadContacts({bool syncServer = true}) async {
     if (DebugTest.enabled) {
       final debug = ContactsModule.debugContacts()
         ..sort((a, b) => a.firstName.compareTo(b.firstName));
@@ -106,18 +107,30 @@ class _ContactsTabState extends State<ContactsTab> with SpectrumSurface {
       return;
     }
 
-    final p = await AppDatabase.loadActiveProfile();
-    if (p == null) {
+    try {
+      final p = await AppDatabase.loadActiveProfile();
+      if (p == null) {
+        if (mounted) setState(() => _isLoading = false);
+        return;
+      }
+      final contacts = await ContactsModule.getContacts(p.id);
+      contacts.sort((a, b) => a.firstName.compareTo(b.firstName));
+      if (mounted) {
+        setState(() {
+          _contacts = contacts;
+          _isLoading = false;
+        });
+      }
+      if (syncServer && api.state == SessionState.online) {
+        await ContactsModule.syncFromServer(api, p.id);
+        final refreshed = await ContactsModule.getContacts(p.id);
+        refreshed.sort((a, b) => a.firstName.compareTo(b.firstName));
+        if (mounted) {
+          setState(() => _contacts = refreshed);
+        }
+      }
+    } catch (_) {
       if (mounted) setState(() => _isLoading = false);
-      return;
-    }
-    final contacts = await ContactsModule.getContacts(p.id);
-    contacts.sort((a, b) => a.firstName.compareTo(b.firstName));
-    if (mounted) {
-      setState(() {
-        _contacts = contacts;
-        _isLoading = false;
-      });
     }
   }
 
@@ -251,11 +264,11 @@ class _ContactsTabState extends State<ContactsTab> with SpectrumSurface {
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Symbols.person_add, color: cs.onSurface),
+                    icon: Icon(Symbols.nfc, color: cs.onSurface),
                     onPressed: _openNfcExchange,
                   ),
                   IconButton(
-                    icon: Icon(Symbols.search, color: cs.onSurface),
+                    icon: Icon(Symbols.person_add, color: cs.onSurface),
                     onPressed: _openSearchById,
                   ),
                 ],
@@ -264,24 +277,50 @@ class _ContactsTabState extends State<ContactsTab> with SpectrumSurface {
             Expanded(
               child: _isLoading
                   ? const Center(child: SmallSpinner(size: 36))
-                  : _contacts.isEmpty
-                  ? Center(
-                      child: Text(
-                        'Нет контактов',
-                        style: TextStyle(
-                          color: cs.onSurfaceVariant,
-                          fontSize: 16,
-                        ),
-                      ),
-                    )
-                  : ListView.builder(
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.only(bottom: 120),
-                      itemCount: _contacts.length,
-                      itemBuilder: (context, index) {
-                        final contact = _contacts[index];
-                        return _buildContactItem(context, cs, contact);
-                      },
+                  : RefreshIndicator(
+                      onRefresh: () => _loadContacts(syncServer: true),
+                      child: _contacts.isEmpty
+                          ? ListView(
+                              physics: const AlwaysScrollableScrollPhysics(
+                                parent: BouncingScrollPhysics(),
+                              ),
+                              children: [
+                                SizedBox(
+                                  height: MediaQuery.sizeOf(context).height * 0.45,
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          'Нет контактов',
+                                          style: TextStyle(
+                                            color: cs.onSurfaceVariant,
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        FilledButton.tonalIcon(
+                                          onPressed: _openSearchById,
+                                          icon: const Icon(Symbols.person_add, size: 18),
+                                          label: const Text('Найти контакт'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : ListView.builder(
+                              physics: const AlwaysScrollableScrollPhysics(
+                                parent: BouncingScrollPhysics(),
+                              ),
+                              padding: const EdgeInsets.only(bottom: 120),
+                              itemCount: _contacts.length,
+                              itemBuilder: (context, index) {
+                                final contact = _contacts[index];
+                                return _buildContactItem(context, cs, contact);
+                              },
+                            ),
                     ),
             ),
           ],

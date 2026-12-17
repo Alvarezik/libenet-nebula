@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../../widgets/connection_status.dart';
 
@@ -41,6 +45,35 @@ class _AppIconScreenState extends State<AppIconScreen> {
       if (!mounted) return;
       final reason = e is PlatformException ? (e.message ?? e.code) : '$e';
       showCustomNotification(context, 'Не удалось сменить иконку: $reason');
+    }
+  }
+
+  Future<void> _pickCustomShortcut() async {
+    if (!Platform.isAndroid) {
+      showCustomNotification(
+        context,
+        'Своя иконка из галереи доступна на Android',
+      );
+      return;
+    }
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+      );
+      if (picked == null || !mounted) return;
+      final ok = await AppIconConfig.pinCustomShortcut(imagePath: picked.path);
+      if (!mounted) return;
+      showCustomNotification(
+        context,
+        ok
+            ? 'Запрос на добавление ярлыка отправлен лаунчеру'
+            : 'Лаунчер не поддерживает добавление ярлыков',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      showCustomNotification(context, 'Не удалось создать ярлык: $e');
     }
   }
 
@@ -117,6 +150,43 @@ class _AppIconScreenState extends State<AppIconScreen> {
                 ],
               ),
             ),
+            if (Platform.isAndroid) ...[
+              const SizedBox(height: 12),
+              SettingsPanel(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Своя иконка из галереи',
+                      style: TextStyle(
+                        color: cs.onSurface,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Создаёт отдельный ярлык LibeNet Nebula на рабочем столе с выбранным изображением.',
+                      style: TextStyle(
+                        color: cs.onSurfaceVariant,
+                        fontSize: 13,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: _pickCustomShortcut,
+                        icon: const Icon(Symbols.add_photo_alternate, size: 20),
+                        label: const Text('Выбрать из галереи'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),

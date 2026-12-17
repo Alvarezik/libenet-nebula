@@ -56,10 +56,12 @@ class _NebulaDeveloperCenterState extends State<NebulaDeveloperCenter>
     try {
       final enabled = await _native.invokeMethod<bool>('nativeCaptureStatus') ?? false;
       final logs = await _native.invokeListMethod<String>('readNativeTrace') ?? <String>[];
-      if (mounted) setState(() {
+      if (mounted) {
+        setState(() {
         _nativeCapture = enabled;
         _nativeEvents = logs;
       });
+      }
     } on MissingPluginException {
       // Android-specific bridge not present on desktop or older installs.
     } on PlatformException {

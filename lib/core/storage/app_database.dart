@@ -1505,16 +1505,16 @@ class AppDatabase {
     int accountId, {int? senderId, int limit = 1000}
   ) async {
     final db = await _instance;
+    final senderFilter = senderId != null ? ' AND m.sender_id = ?' : '';
     return db.rawQuery('''
       SELECT m.chat_id, COUNT(*) AS message_count,
              MAX(COALESCE(m.deleted_at, m.time)) AS last_deleted_at,
              MAX(c.title) AS chat_title, MAX(c.type) AS chat_type
       FROM messages m LEFT JOIN chats_cache c
         ON c.id = m.chat_id AND c.account_id = m.account_id
-      WHERE m.account_id = ? AND m.deleted = 1
-    ''' + (senderId != null ? ' AND m.sender_id = ?' : '') +
-      ' GROUP BY m.chat_id ORDER BY last_deleted_at DESC LIMIT ?',
-      [accountId, if (senderId != null) senderId, limit.clamp(1, 1000)]);
+      WHERE m.account_id = ? AND m.deleted = 1$senderFilter
+      GROUP BY m.chat_id ORDER BY last_deleted_at DESC LIMIT ?''',
+      [accountId, ?senderId, limit.clamp(1, 1000)]);
   }
 
   /// Erase only the selected archived sender/conversation. Returns relative

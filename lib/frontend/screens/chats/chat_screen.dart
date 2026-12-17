@@ -2742,7 +2742,7 @@ class _ChatScreenState extends State<ChatScreen>
                   showStickerButton: !_commentsMode,
                   showAttachButton: !_commentsMode,
                   forceSend: _commentsMode,
-                  hintText: _commentsMode ? 'Комментарий' : 'Message',
+                  hintText: _commentsMode ? 'Комментарий' : 'Сообщение',
                 ),
               ),
               StickerPanelView(
@@ -5786,10 +5786,9 @@ class _ChatScreenState extends State<ChatScreen>
                       ? jumpExtent
                       : userCacheExtent;
                   return CustomScrollView(
-                    controller: _scrollController,
+                    scrollCacheExtent: ScrollCacheExtent.pixels(cacheExtent), controller: _scrollController,
                     reverse: true,
                     physics: _listPhysics,
-                    cacheExtent: cacheExtent,
                     slivers: [
                       SliverPadding(
                         padding: _messagesListPadding(context),
@@ -6776,8 +6775,9 @@ class _ChatScreenState extends State<ChatScreen>
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        if (mounted)
+        if (mounted) {
           showCustomNotification(context, 'Нет доступа к геолокации');
+        }
         return null;
       }
       return await Geolocator.getCurrentPosition(
@@ -6786,8 +6786,9 @@ class _ChatScreenState extends State<ChatScreen>
         ),
       );
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         showCustomNotification(context, 'Не удалось получить геопозицию');
+      }
       return null;
     }
   }
@@ -7620,7 +7621,7 @@ class _DeletingMessageAnimationState extends State<_DeletingMessageAnimation>
   Widget build(BuildContext context) {
     return SizeTransition(
       sizeFactor: _collapse,
-      axisAlignment: 0.0,
+      alignment: Alignment.center,
       child: FadeTransition(
         opacity: _opacity,
         child: ScaleTransition(
